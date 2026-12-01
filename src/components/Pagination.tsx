@@ -56,10 +56,10 @@ export default function Pagination({
       {/* Info */}
       <p className="text-xs font-bold text-slate-400 tracking-wide order-2 sm:order-1">
         Exibindo{" "}
-        <span className="text-slate-600">
+        <span className="text-slate-600 dark:text-slate-200">
           {startItem}–{endItem}
         </span>{" "}
-        de <span className="text-slate-600">{totalItems}</span> registros
+        de <span className="text-slate-600 dark:text-slate-200">{totalItems}</span> registros
       </p>
 
       {/* Controls */}
@@ -71,8 +71,8 @@ export default function Pagination({
           className={cn(
             "w-8 h-8 rounded-lg flex items-center justify-center transition-all text-xs font-bold",
             currentPage === 1
-              ? "text-slate-300 cursor-not-allowed"
-              : "text-slate-500 hover:bg-indigo-50 hover:text-indigo-600"
+              ? "text-slate-300 dark:text-slate-600 cursor-not-allowed"
+              : "text-slate-500 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-[#162752] hover:text-indigo-600 dark:hover:text-indigo-300 cursor-pointer"
           )}
           title="Primeira página"
         >
@@ -86,8 +86,8 @@ export default function Pagination({
           className={cn(
             "w-8 h-8 rounded-lg flex items-center justify-center transition-all text-xs font-bold",
             currentPage === 1
-              ? "text-slate-300 cursor-not-allowed"
-              : "text-slate-500 hover:bg-indigo-50 hover:text-indigo-600"
+              ? "text-slate-300 dark:text-slate-600 cursor-not-allowed"
+              : "text-slate-500 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-[#162752] hover:text-indigo-600 dark:hover:text-indigo-300 cursor-pointer"
           )}
           title="Página anterior"
         >
@@ -108,10 +108,10 @@ export default function Pagination({
               key={page}
               onClick={() => onPageChange(page)}
               className={cn(
-                "w-8 h-8 rounded-lg flex items-center justify-center transition-all text-xs font-bold",
+                "w-8 h-8 rounded-lg flex items-center justify-center transition-all text-xs font-bold cursor-pointer",
                 currentPage === page
                   ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/20"
-                  : "text-slate-600 hover:bg-indigo-50 hover:text-indigo-600"
+                  : "text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-[#162752] hover:text-indigo-600 dark:hover:text-indigo-300"
               )}
             >
               {page}
@@ -126,8 +126,8 @@ export default function Pagination({
           className={cn(
             "w-8 h-8 rounded-lg flex items-center justify-center transition-all text-xs font-bold",
             currentPage === totalPages
-              ? "text-slate-300 cursor-not-allowed"
-              : "text-slate-500 hover:bg-indigo-50 hover:text-indigo-600"
+              ? "text-slate-300 dark:text-slate-600 cursor-not-allowed"
+              : "text-slate-500 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-[#162752] hover:text-indigo-600 dark:hover:text-indigo-300 cursor-pointer"
           )}
           title="Próxima página"
         >
@@ -141,8 +141,8 @@ export default function Pagination({
           className={cn(
             "w-8 h-8 rounded-lg flex items-center justify-center transition-all text-xs font-bold",
             currentPage === totalPages
-              ? "text-slate-300 cursor-not-allowed"
-              : "text-slate-500 hover:bg-indigo-50 hover:text-indigo-600"
+              ? "text-slate-300 dark:text-slate-600 cursor-not-allowed"
+              : "text-slate-500 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-[#162752] hover:text-indigo-600 dark:hover:text-indigo-300 cursor-pointer"
           )}
           title="Última página"
         >

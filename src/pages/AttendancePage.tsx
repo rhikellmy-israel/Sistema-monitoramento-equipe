@@ -289,7 +289,7 @@ export default function AttendanceView() {
           <h2 className="text-4xl font-extrabold text-primary font-headline tracking-tight mb-3">
             Atrasos de Ponto
           </h2>
-          <p className="text-slate-500 text-lg leading-relaxed">
+          <p className="text-slate-500 dark:text-slate-400 text-lg leading-relaxed">
             Controle de pontualidade e jornada de trabalho.
           </p>
         </div>
@@ -298,26 +298,25 @@ export default function AttendanceView() {
                 mode={filterMode} 
                 value={filterValue} 
                 onChange={(m, v) => { setFilterMode(m); setFilterValue(v); }} 
-                className="bg-white"
             />
             
-            <div className="flex items-center gap-2 px-3 py-1.5 focus-within:ring-2 ring-primary/20 rounded-xl bg-white border border-outline-variant/10 shadow-sm min-w-[200px]">
+            <div className="flex items-center gap-2 px-3 py-1.5 focus-within:ring-2 ring-primary/20 rounded-xl bg-white dark:bg-[#0f1b38] border border-slate-200/80 dark:border-[#1e3264] shadow-xs min-w-[200px]">
                 <span className="text-xs font-bold uppercase tracking-widest text-slate-400">Auditor</span>
                 <select
                     value={filterFuncionario}
                     onChange={(e) => setFilterFuncionario(e.target.value)}
-                    className="bg-transparent text-sm font-bold text-slate-700 outline-none cursor-pointer w-full"
+                    className="bg-transparent text-sm font-bold text-slate-700 dark:text-slate-100 dark:bg-[#0f1b38] outline-none cursor-pointer w-full"
                 >
-                    <option value="Todos">Todos</option>
+                    <option value="Todos" className="dark:bg-[#0f1b38] dark:text-slate-100">Todos</option>
                     {auditors.map(a => (
-                        <option key={a.id} value={a.name.toUpperCase()}>{a.name}</option>
+                        <option key={a.id} value={a.name.toUpperCase()} className="dark:bg-[#0f1b38] dark:text-slate-100">{a.name}</option>
                     ))}
                 </select>
             </div>
 
             <button
                 onClick={() => setIsModalOpen(true)}
-                className="flex items-center justify-center gap-2 bg-primary text-white px-6 py-3 rounded-xl font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all uppercase tracking-widest text-sm"
+                className="flex items-center justify-center gap-2 bg-indigo-900 dark:bg-indigo-600 text-white px-6 py-3 rounded-xl font-bold shadow-lg shadow-indigo-500/20 hover:bg-indigo-800 dark:hover:bg-indigo-500 transition-all uppercase tracking-widest text-sm cursor-pointer"
             >
                 <Plus className="w-5 h-5" /> NOVO REGISTRO
             </button>
@@ -325,77 +324,77 @@ export default function AttendanceView() {
       </div>
 
       {!stats ? (
-          <div className="flex flex-col items-center justify-center p-20 text-center space-y-6">
-            <div className="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center border border-slate-200 shadow-inner">
-               <FileX2 className="w-10 h-10 text-slate-300" />
+          <div className="flex flex-col items-center justify-center p-20 text-center space-y-6 bg-white dark:bg-[#0f1b38] rounded-3xl border border-slate-100 dark:border-[#1e3264]">
+            <div className="w-24 h-24 bg-slate-100 dark:bg-[#132247] rounded-full flex items-center justify-center border border-slate-200 dark:border-[#1e3264] shadow-inner">
+               <FileX2 className="w-10 h-10 text-slate-300 dark:text-slate-500" />
             </div>
             <div className="max-w-md">
-              <h2 className="text-2xl font-headline font-bold text-slate-700 mb-2">Base de Ponto Vazia</h2>
-              <p className="text-slate-500 font-medium mb-6">Você não possui nenhum registro de ponto gravado no sistema.</p>
+              <h2 className="text-2xl font-headline font-bold text-slate-700 dark:text-slate-100 mb-2">Base de Ponto Vazia</h2>
+              <p className="text-slate-500 dark:text-slate-400 font-medium mb-6">Você não possui nenhum registro de ponto gravado no sistema.</p>
             </div>
           </div>
       ) : (
           <>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                <div className="bg-white p-6 rounded-2xl border border-outline-variant/10 shadow-sm relative overflow-hidden">
-                <div className="absolute right-0 top-0 bottom-0 w-2 bg-error"></div>
-                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">Volumetria Negativa</p>
+                <div className="bg-white dark:bg-[#0f1b38] p-6 rounded-2xl border border-slate-100 dark:border-[#1e3264] shadow-sm relative overflow-hidden">
+                <div className="absolute right-0 top-0 bottom-0 w-1.5 bg-rose-500"></div>
+                <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">Volumetria Negativa</p>
                 <div className="flex items-baseline gap-2">
-                    <span className="text-3xl font-black text-error font-headline">{formatMinutes(stats.totalDelayMinutes)}</span>
+                    <span className="text-3xl font-black text-rose-600 dark:text-rose-400 font-headline">{formatMinutes(stats.totalDelayMinutes)}</span>
                 </div>
                 <p className="text-xs font-bold text-slate-400 mt-2">Em minutos perdidos (Atrasos)</p>
                 </div>
 
-                <div className="bg-white p-6 rounded-2xl border border-outline-variant/10 shadow-sm relative overflow-hidden">
-                <div className="absolute right-0 top-0 bottom-0 w-2 bg-rose-500"></div>
-                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">Faltas Computadas</p>
+                <div className="bg-white dark:bg-[#0f1b38] p-6 rounded-2xl border border-slate-100 dark:border-[#1e3264] shadow-sm relative overflow-hidden">
+                <div className="absolute right-0 top-0 bottom-0 w-1.5 bg-rose-500"></div>
+                <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">Faltas Computadas</p>
                 <div className="flex items-baseline gap-2">
-                    <span className="text-3xl font-black text-rose-500 font-headline">{stats.totalFaltas}</span>
+                    <span className="text-3xl font-black text-rose-500 dark:text-rose-400 font-headline">{stats.totalFaltas}</span>
                 </div>
                 <p className="text-xs font-bold text-slate-400 mt-2">Ausências injustificadas totais</p>
                 </div>
 
-                <div className="bg-white p-6 rounded-2xl border border-outline-variant/10 shadow-sm relative overflow-hidden">
-                <div className="absolute right-0 top-0 bottom-0 w-2 bg-emerald-500"></div>
-                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">Ocorrências Justificadas</p>
+                <div className="bg-white dark:bg-[#0f1b38] p-6 rounded-2xl border border-slate-100 dark:border-[#1e3264] shadow-sm relative overflow-hidden">
+                <div className="absolute right-0 top-0 bottom-0 w-1.5 bg-emerald-500"></div>
+                <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">Ocorrências Justificadas</p>
                 <div className="flex items-baseline gap-2">
-                    <span className="text-3xl font-black text-emerald-500 font-headline">{stats.totalJustificados}</span>
+                    <span className="text-3xl font-black text-emerald-500 dark:text-emerald-400 font-headline">{stats.totalJustificados}</span>
                 </div>
                 <p className="text-xs font-bold text-slate-400 mt-2">Declarações e Atestados</p>
                 </div>
 
-                <div className="bg-white p-6 rounded-2xl border border-outline-variant/10 shadow-sm relative overflow-hidden flex flex-col justify-center">
-                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">Colaborador mais atrasado</p>
+                <div className="bg-white dark:bg-[#0f1b38] p-6 rounded-2xl border border-slate-100 dark:border-[#1e3264] shadow-sm relative overflow-hidden flex flex-col justify-center">
+                <p className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">Colaborador mais atrasado</p>
                 {stats.ranking[0] ? (
                     <>
-                        <span className="text-xl font-black text-slate-800 font-headline uppercase truncate">{stats.ranking[0].name}</span>
-                        <p className="text-xs font-bold text-error mt-1">{formatMinutes(stats.ranking[0].totalDelay)} em Atrasos / {stats.ranking[0].faltas} Faltas</p>
+                        <span className="text-xl font-black text-slate-800 dark:text-slate-100 font-headline uppercase truncate">{stats.ranking[0].name}</span>
+                        <p className="text-xs font-bold text-rose-600 dark:text-rose-400 mt-1">{formatMinutes(stats.ranking[0].totalDelay)} em Atrasos / {stats.ranking[0].faltas} Faltas</p>
                     </>
                 ) : (
-                    <span className="text-sm font-bold text-slate-800">Nenhum dado</span>
+                    <span className="text-sm font-bold text-slate-800 dark:text-slate-200">Nenhum dado</span>
                 )}
                 </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 <div className="lg:col-span-4 space-y-6">
-                    <div className="bg-white rounded-2xl shadow-sm border border-outline-variant/10 flex flex-col overflow-hidden h-full">
-                        <div className="p-6 pb-2">
-                            <h3 className="text-base font-bold text-error font-headline flex items-center gap-2 mb-6 uppercase">
-                                <AlertCircle className="w-5 h-5 text-error" /> Top Infratores de Ponto
+                    <div className="bg-white dark:bg-[#0f1b38] rounded-2xl shadow-sm border border-slate-100 dark:border-[#1e3264] flex flex-col overflow-hidden h-full">
+                        <div className="p-6 pb-4">
+                            <h3 className="text-base font-bold text-rose-600 dark:text-rose-400 font-headline flex items-center gap-2 mb-6 uppercase">
+                                <AlertCircle className="w-5 h-5 text-rose-500" /> Top Infratores de Ponto
                             </h3>
-                            <div className="space-y-4 pr-2">
+                            <div className="space-y-3 pr-2">
                                 {stats.ranking.slice(0, 8).map((collab, i) => {
                                     const isWorst = i === 0;
                                     return (
-                                        <div key={i} className="flex justify-between items-center p-3 border border-slate-100 rounded-xl hover:bg-slate-50 transition-colors">
+                                        <div key={i} className="flex justify-between items-center p-3 border border-slate-100 dark:border-[#1e3264] bg-slate-50/50 dark:bg-[#132247] rounded-xl hover:bg-slate-100/80 dark:hover:bg-[#172957] transition-colors">
                                             <div className="flex items-center gap-3">
-                                                <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-xs font-black", isWorst ? "bg-error text-white" : "bg-slate-100 text-slate-600")}>
+                                                <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-xs font-black", isWorst ? "bg-rose-600 text-white" : "bg-slate-200 dark:bg-[#1e3369] text-slate-600 dark:text-slate-200")}>
                                                     #{i+1}
                                                 </div>
                                                 <div>
-                                                    <p className="text-xs font-bold uppercase text-slate-700">{collab.name}</p>
-                                                    <p className="text-[10px] font-bold text-error">{formatMinutes(collab.totalDelay)} Atraso | {collab.faltas} Faltas</p>
+                                                    <p className="text-xs font-bold uppercase text-slate-700 dark:text-slate-100">{collab.name}</p>
+                                                    <p className="text-[10px] font-bold text-rose-600 dark:text-rose-400">{formatMinutes(collab.totalDelay)} Atraso | {collab.faltas} Faltas</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -407,8 +406,8 @@ export default function AttendanceView() {
                 </div>
 
                 <div className="lg:col-span-8">
-                    <div className="bg-white rounded-2xl border border-outline-variant/10 shadow-sm overflow-hidden h-full flex flex-col">
-                        <div className="p-6 border-b border-slate-50 flex justify-between items-center bg-surface-container-lowest">
+                    <div className="bg-white dark:bg-[#0f1b38] rounded-2xl border border-slate-100 dark:border-[#1e3264] shadow-sm overflow-hidden h-full flex flex-col">
+                        <div className="p-6 border-b border-slate-100 dark:border-[#1c2e5e] flex justify-between items-center bg-slate-50/50 dark:bg-[#0c1732]">
                         <h3 className="text-lg font-bold text-primary font-headline flex items-center gap-2">
                             <Timer className="w-5 h-5" /> Pendência de Ponto
                         </h3>
@@ -416,32 +415,32 @@ export default function AttendanceView() {
                         <div className="flex-1 overflow-x-auto text-sm">
                         <table className="w-full text-left border-collapse">
                             <thead>
-                            <tr className="bg-slate-50/50">
-                                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 whitespace-nowrap">Data</th>
-                                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 whitespace-nowrap">Colaborador</th>
-                                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 whitespace-nowrap">Status</th>
-                                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 whitespace-nowrap">Detalhes / Tempo</th>
-                                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 whitespace-nowrap">Observação</th>
-                                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 whitespace-nowrap text-right">Ações</th>
+                            <tr className="bg-slate-50/70 dark:bg-[#0c1732] border-b border-slate-100 dark:border-[#1c2e5e]">
+                                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 whitespace-nowrap">Data</th>
+                                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 whitespace-nowrap">Colaborador</th>
+                                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 whitespace-nowrap">Status</th>
+                                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 whitespace-nowrap">Detalhes / Tempo</th>
+                                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 whitespace-nowrap">Observação</th>
+                                <th className="px-6 py-4 text-[10px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 whitespace-nowrap text-right">Ações</th>
                             </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-50">
+                            <tbody className="divide-y divide-slate-100 dark:divide-[#1c2e5e]">
                             {stats.tableData.map((item, i) => {
                                 const isFalta = item.STATUS?.toUpperCase() === 'FALTA';
                                 const isAtraso = item.STATUS?.toUpperCase() === 'ATRASO';
                                 const dataStr = formatToBR(normalizeDateToISO(item.DATA_REGISTRO));
 
                                 return (
-                                    <tr key={i} className="hover:bg-slate-50/50 transition-colors">
-                                    <td className="px-6 py-4 text-xs font-bold text-slate-500">{dataStr}</td>
-                                    <td className="px-6 py-4 text-xs font-black uppercase text-slate-700">
+                                    <tr key={i} className="hover:bg-slate-50/60 dark:hover:bg-[#132247] transition-colors">
+                                    <td className="px-6 py-4 text-xs font-bold text-slate-500 dark:text-slate-400">{dataStr}</td>
+                                    <td className="px-6 py-4 text-xs font-black uppercase text-slate-700 dark:text-slate-100">
                                       <div>{item.COLABORADOR}</div>
                                       {(() => {
                                         const matchedAud = auditors.find(a => a.name.toUpperCase().trim() === item.COLABORADOR?.toUpperCase().trim());
                                         const linked = users.find(u => (item.user_id && u.id === item.user_id) || (matchedAud && u.collaborator_id === matchedAud.id));
                                         return linked ? (
-                                          <div className="text-[10px] font-semibold text-indigo-600 normal-case flex items-center gap-1 mt-0.5" title={`Usuário vinculado: ${linked.name}`}>
-                                            <Users className="w-3 h-3 text-indigo-500 shrink-0" />
+                                          <div className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 normal-case flex items-center gap-1 mt-0.5" title={`Usuário vinculado: ${linked.name}`}>
+                                            <Users className="w-3 h-3 text-indigo-500 dark:text-indigo-400 shrink-0" />
                                             <span className="truncate max-w-[150px]">{linked.name}</span>
                                           </div>
                                         ) : null;
@@ -449,33 +448,33 @@ export default function AttendanceView() {
                                     </td>
                                     <td className="px-6 py-4">
                                         <span className={cn(
-                                            "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-tight",
-                                            isFalta ? "bg-rose-100 text-rose-600" : isAtraso ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"
+                                            "inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-tight border",
+                                            isFalta ? "bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-200 dark:border-rose-500/30" : isAtraso ? "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30" : "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30"
                                         )}>
                                         {isFalta || isAtraso ? <AlertTriangle className="w-3 h-3" /> : <CheckCircle2 className="w-3 h-3" />}
                                         {item.STATUS}
                                         </span>
                                     </td>
-                                    <td className="px-6 py-4 text-xs font-bold text-slate-600">
+                                    <td className="px-6 py-4 text-xs font-bold text-slate-600 dark:text-slate-300">
                                         {isAtraso ? formatMinutes(item.computedDelay || 0) : 
                                          item.STATUS?.toUpperCase() === 'ATESTADO' && item.DIAS_ATESTADO ? `${item.DIAS_ATESTADO} dia(s)` :
                                          (item.ENTRADA || item.SAIDA) ? `${item.ENTRADA || "--"} às ${item.SAIDA || "--"}` : "--"}
                                     </td>
-                                    <td className="px-6 py-4 text-[11px] font-bold text-slate-500 italic max-w-[200px] truncate">
+                                    <td className="px-6 py-4 text-[11px] font-bold text-slate-500 dark:text-slate-400 italic max-w-[200px] truncate">
                                         {item.OBERVAÇÃO || "S/ Info"}
                                     </td>
                                     <td className="px-6 py-4">
                                         <div className="flex items-center justify-end gap-2">
                                             <button 
                                                 onClick={() => handleEdit(item, item.originalIndex)}
-                                                className="w-7 h-7 rounded bg-slate-100 text-slate-500 hover:bg-primary hover:text-white flex items-center justify-center transition-colors"
+                                                className="w-7 h-7 rounded bg-slate-100 dark:bg-[#162752] text-slate-500 dark:text-slate-300 hover:bg-indigo-600 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
                                                 title="Editar Registro"
                                             >
                                                 <Edit2 className="w-3.5 h-3.5" />
                                             </button>
                                             <button 
                                                 onClick={() => handleDelete(item.originalIndex)}
-                                                className="w-7 h-7 rounded bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white flex items-center justify-center transition-colors"
+                                                className="w-7 h-7 rounded bg-rose-50 dark:bg-rose-500/15 text-rose-500 dark:text-rose-400 hover:bg-rose-500 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
                                                 title="Apagar Registro"
                                             >
                                                 <Trash2 className="w-3.5 h-3.5" />
@@ -496,46 +495,46 @@ export default function AttendanceView() {
 
       {/* Modal / Formulario */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-in fade-in duration-200">
-            <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col animate-in zoom-in-95 duration-200">
-                <div className="p-6 border-b border-slate-100 flex justify-between items-center shrink-0">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200">
+            <div className="bg-white dark:bg-[#0f1b38] rounded-2xl shadow-2xl border border-slate-100 dark:border-[#1e3264] w-full max-w-2xl max-h-[90vh] flex flex-col animate-in zoom-in-95 duration-200 overflow-hidden">
+                <div className="p-6 border-b border-slate-100 dark:border-[#1c2e5e] flex justify-between items-center shrink-0">
                     <div>
-                        <h3 className="text-xl font-black font-headline text-slate-800 uppercase flex items-center gap-2">
+                        <h3 className="text-xl font-black font-headline text-slate-800 dark:text-slate-100 uppercase flex items-center gap-2">
                         <Calendar className="w-5 h-5 text-primary" />
                         {editingIndex !== null ? "Editar Registro" : "Adicionar Registro de Ponto"}
                         </h3>
                     </div>
                     <button 
                         onClick={() => setIsModalOpen(false)} 
-                        className="w-8 h-8 flex items-center justify-center bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-full transition-colors"
+                        className="w-8 h-8 flex items-center justify-center bg-slate-100 dark:bg-[#162752] hover:bg-slate-200 dark:hover:bg-[#1e3369] text-slate-600 dark:text-slate-300 rounded-full transition-colors cursor-pointer"
                     >
                         <X className="w-5 h-5" />
                     </button>
                 </div>
                 
-                <div className="p-6 overflow-y-auto flex-1 space-y-5 bg-slate-50/30">
+                <div className="p-6 overflow-y-auto flex-1 space-y-5 bg-slate-50/30 dark:bg-[#0c1732]/50">
                     <div className="grid grid-cols-2 gap-5">
                         <div className="space-y-1.5">
-                            <label className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Data do Registro *</label>
+                            <label className="text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Data do Registro *</label>
                             <input 
                                 type="date" 
                                 value={formData.DATA_REGISTRO} 
                                 onChange={(e) => handleInputChange("DATA_REGISTRO", e.target.value)}
-                                className="w-full bg-white border border-slate-200 rounded-lg px-4 py-2.5 text-sm outline-none focus:border-primary shadow-sm"
+                                className="w-full bg-white dark:bg-[#0b142b] border border-slate-200 dark:border-[#1e3264] rounded-lg px-4 py-2.5 text-sm text-slate-800 dark:text-slate-100 outline-none focus:border-indigo-500 shadow-xs"
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Colaborador (Auditor) *</label>
+                            <label className="text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Colaborador (Auditor) *</label>
                             <select 
                                 value={formData.COLABORADOR}
                                 onChange={(e) => handleInputChange("COLABORADOR", e.target.value)}
-                                className="w-full bg-white border border-slate-200 rounded-lg px-4 py-2.5 text-sm outline-none focus:border-primary shadow-sm uppercase font-semibold"
+                                className="w-full bg-white dark:bg-[#0b142b] border border-slate-200 dark:border-[#1e3264] rounded-lg px-4 py-2.5 text-sm text-slate-800 dark:text-slate-100 outline-none focus:border-indigo-500 shadow-xs uppercase font-semibold"
                             >
-                                <option value="">Selecione...</option>
+                                <option value="" className="dark:bg-[#0f1b38]">Selecione...</option>
                                 {auditors.map(a => {
                                     const linked = users.find(u => u.collaborator_id === a.id);
                                     return (
-                                        <option key={a.id} value={a.name.toUpperCase()}>
+                                        <option key={a.id} value={a.name.toUpperCase()} className="dark:bg-[#0f1b38]">
                                             {a.name}{linked ? ` (Usuário: ${linked.name})` : ""}
                                         </option>
                                     );
@@ -545,16 +544,16 @@ export default function AttendanceView() {
                     </div>
 
                     <div className="space-y-1.5">
-                        <label className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Status da Ocorrência *</label>
+                        <label className="text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Status da Ocorrência *</label>
                         <select 
                             value={formData.STATUS}
                             onChange={(e) => handleInputChange("STATUS", e.target.value)}
-                            className="w-full bg-white border border-slate-200 rounded-lg px-4 py-2.5 text-sm outline-none focus:border-primary shadow-sm font-bold text-slate-700"
+                            className="w-full bg-white dark:bg-[#0b142b] border border-slate-200 dark:border-[#1e3264] rounded-lg px-4 py-2.5 text-sm outline-none focus:border-indigo-500 shadow-xs font-bold text-slate-700 dark:text-slate-100"
                         >
-                            <option value="ATRASO">Atraso</option>
-                            <option value="FALTA">Falta</option>
-                            <option value="ATESTADO">Atestado</option>
-                            <option value="DECLARAÇÃO">Declaração</option>
+                            <option value="ATRASO" className="dark:bg-[#0f1b38]">Atraso</option>
+                            <option value="FALTA" className="dark:bg-[#0f1b38]">Falta</option>
+                            <option value="ATESTADO" className="dark:bg-[#0f1b38]">Atestado</option>
+                            <option value="DECLARAÇÃO" className="dark:bg-[#0f1b38]">Declaração</option>
                         </select>
                     </div>
 
@@ -562,57 +561,57 @@ export default function AttendanceView() {
                         <div className="space-y-4">
                             <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
                                 <div className="space-y-1.5">
-                                    <label className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Entrada</label>
+                                    <label className="text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Entrada</label>
                                     <input 
                                         type="time" 
                                         value={formData.ENTRADA} 
                                         onChange={(e) => handleInputChange("ENTRADA", e.target.value)}
-                                        className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-primary shadow-sm"
+                                        className="w-full bg-white dark:bg-[#0b142b] border border-slate-200 dark:border-[#1e3264] rounded-lg px-3 py-2.5 text-sm text-slate-800 dark:text-slate-100 outline-none focus:border-indigo-500 shadow-xs"
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Almoço (Ida)</label>
+                                    <label className="text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Almoço (Ida)</label>
                                     <input 
                                         type="time" 
                                         value={formData.ENTRADA_ALMOÇO} 
                                         onChange={(e) => handleInputChange("ENTRADA_ALMOÇO", e.target.value)}
-                                        className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-primary shadow-sm"
+                                        className="w-full bg-white dark:bg-[#0b142b] border border-slate-200 dark:border-[#1e3264] rounded-lg px-3 py-2.5 text-sm text-slate-800 dark:text-slate-100 outline-none focus:border-indigo-500 shadow-xs"
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Almoço (Volta)</label>
+                                    <label className="text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Almoço (Volta)</label>
                                     <input 
                                         type="time" 
                                         value={formData.SAIDA_ALMOÇO} 
                                         onChange={(e) => handleInputChange("SAIDA_ALMOÇO", e.target.value)}
-                                        className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-primary shadow-sm"
+                                        className="w-full bg-white dark:bg-[#0b142b] border border-slate-200 dark:border-[#1e3264] rounded-lg px-3 py-2.5 text-sm text-slate-800 dark:text-slate-100 outline-none focus:border-indigo-500 shadow-xs"
                                     />
                                 </div>
                                 <div className="space-y-1.5">
-                                    <label className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Saída</label>
+                                    <label className="text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Saída</label>
                                     <input 
                                         type="time" 
                                         value={formData.SAIDA} 
                                         onChange={(e) => handleInputChange("SAIDA", e.target.value)}
-                                        className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2.5 text-sm outline-none focus:border-primary shadow-sm"
+                                        className="w-full bg-white dark:bg-[#0b142b] border border-slate-200 dark:border-[#1e3264] rounded-lg px-3 py-2.5 text-sm text-slate-800 dark:text-slate-100 outline-none focus:border-indigo-500 shadow-xs"
                                     />
                                 </div>
                             </div>
 
                             <div className="flex items-center gap-4">
-                                <div className="h-[1px] flex-1 bg-slate-200"></div>
+                                <div className="h-[1px] flex-1 bg-slate-200 dark:bg-[#1e3264]"></div>
                                 <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">OU CALCULAR MINUTOS MANUALMENTE</span>
-                                <div className="h-[1px] flex-1 bg-slate-200"></div>
+                                <div className="h-[1px] flex-1 bg-slate-200 dark:bg-[#1e3264]"></div>
                             </div>
 
                             <div className="space-y-1.5">
-                                <label className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Minutos Lançados *</label>
+                                <label className="text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Minutos Lançados *</label>
                                 <input 
                                     type="number" 
                                     min="1"
                                     value={formData.MINUTOS_ATRASO} 
                                     onChange={(e) => handleInputChange("MINUTOS_ATRASO", e.target.value)}
-                                    className="w-full bg-white border border-slate-200 rounded-lg px-4 py-2.5 text-sm outline-none focus:border-primary shadow-sm"
+                                    className="w-full bg-white dark:bg-[#0b142b] border border-slate-200 dark:border-[#1e3264] rounded-lg px-4 py-2.5 text-sm text-slate-800 dark:text-slate-100 outline-none focus:border-indigo-500 shadow-xs"
                                     placeholder="Ex: 15"
                                 />
                             </div>
@@ -621,46 +620,46 @@ export default function AttendanceView() {
 
                     {formData.STATUS === "ATESTADO" && (
                         <div className="space-y-1.5">
-                            <label className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Dias de Atestado *</label>
+                            <label className="text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Dias de Atestado *</label>
                             <input 
                                 type="number" 
                                 min="1"
                                 value={formData.DIAS_ATESTADO} 
                                 onChange={(e) => handleInputChange("DIAS_ATESTADO", e.target.value)}
-                                className="w-full bg-white border border-slate-200 rounded-lg px-4 py-2.5 text-sm outline-none focus:border-primary shadow-sm"
+                                className="w-full bg-white dark:bg-[#0b142b] border border-slate-200 dark:border-[#1e3264] rounded-lg px-4 py-2.5 text-sm text-slate-800 dark:text-slate-100 outline-none focus:border-indigo-500 shadow-xs"
                             />
                         </div>
                     )}
 
                     <div className="space-y-1.5">
-                        <label className="text-[11px] font-bold uppercase tracking-widest text-slate-500">Observação / Justificativa</label>
+                        <label className="text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">Observação / Justificativa</label>
                         <input 
                             type="text" 
                             placeholder="Ex: Doente, Sem Justificativa, OK"
                             value={formData.OBERVAÇÃO} 
                             onChange={(e) => handleInputChange("OBERVAÇÃO", e.target.value)}
-                            className="w-full bg-white border border-slate-200 rounded-lg px-4 py-2.5 text-sm outline-none focus:border-primary shadow-sm"
+                            className="w-full bg-white dark:bg-[#0b142b] border border-slate-200 dark:border-[#1e3264] rounded-lg px-4 py-2.5 text-sm text-slate-800 dark:text-slate-100 outline-none focus:border-indigo-500 shadow-xs"
                         />
                     </div>
                 </div>
                 
-                <div className="p-6 border-t border-slate-100 flex items-center justify-between bg-slate-50/50 shrink-0">
+                <div className="p-6 border-t border-slate-100 dark:border-[#1c2e5e] flex items-center justify-between bg-slate-50/50 dark:bg-[#0c1732] shrink-0">
                     <button 
                         onClick={clearForm}
-                        className="px-4 py-2 text-sm font-bold text-slate-500 hover:text-slate-800 transition-colors uppercase tracking-widest"
+                        className="px-4 py-2 text-sm font-bold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors uppercase tracking-widest cursor-pointer"
                     >
                         Limpar Formulário
                     </button>
                     <div className="flex items-center gap-3">
                         <button 
                             onClick={() => setIsModalOpen(false)}
-                            className="px-6 py-2 border border-slate-200 bg-white rounded-lg text-sm font-bold text-slate-600 hover:bg-slate-50 transition-colors uppercase tracking-widest"
+                            className="px-6 py-2 border border-slate-200 dark:border-[#1e3264] bg-white dark:bg-[#162752] rounded-lg text-sm font-bold text-slate-600 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#1e3369] transition-colors uppercase tracking-widest cursor-pointer"
                         >
                             Cancelar
                         </button>
                         <button 
                             onClick={handleSave}
-                            className="px-6 py-2 bg-primary text-white rounded-lg text-sm font-bold shadow-md hover:bg-primary/90 transition-all uppercase tracking-widest"
+                            className="px-6 py-2 bg-indigo-900 dark:bg-indigo-600 text-white rounded-lg text-sm font-bold shadow-md hover:bg-indigo-800 dark:hover:bg-indigo-500 transition-all uppercase tracking-widest cursor-pointer"
                         >
                             Salvar Registro
                         </button>

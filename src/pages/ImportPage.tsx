@@ -467,9 +467,9 @@ export default function ImportPage() {
 
   return (
     <div className="space-y-10">
-      <div className="flex justify-between items-end">
+      <div className="flex flex-col sm:flex-row justify-between sm:items-end gap-4">
         <div className="space-y-1">
-          <p className="text-sm font-medium text-indigo-700 flex items-center gap-2">
+          <p className="text-sm font-medium text-indigo-700 dark:text-indigo-400 flex items-center gap-2">
             <FileText className="w-4 h-4" /> Auditoria Ativa
           </p>
           <h1 className="text-4xl font-headline font-extrabold text-primary tracking-tight">
@@ -480,36 +480,36 @@ export default function ImportPage() {
         <div
           className={`bg-surface-container-lowest px-6 py-4 rounded-xl shadow-sm border flex items-center gap-4 transition-colors ${
             uploadStatus === "success"
-              ? "border-tertiary-fixed"
+              ? "border-emerald-300 dark:border-emerald-500/40"
               : uploadStatus === "error"
-                ? "border-error/50"
-                : "border-outline-variant/10"
+                ? "border-rose-300 dark:border-rose-500/40"
+                : "border-slate-200/80 dark:border-[#1e3264]"
           }`}
         >
           <div
             className={`w-12 h-12 rounded-full flex items-center justify-center transition-colors ${
               uploadStatus === "success"
-                ? "bg-tertiary-fixed/20 text-tertiary"
+                ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                 : uploadStatus === "error"
-                  ? "bg-error-container text-error"
+                  ? "bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400"
                   : uploadStatus === "validating"
-                    ? "bg-indigo-50 text-indigo-500"
-                    : "bg-slate-100 text-slate-400"
+                    ? "bg-indigo-50 dark:bg-indigo-500/15 text-indigo-500 dark:text-indigo-400"
+                    : "bg-slate-100 dark:bg-[#162752] text-slate-400"
             }`}
           >
             {renderStatusIcon()}
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-tighter text-slate-500">
+            <p className="text-xs font-bold uppercase tracking-tighter text-slate-500 dark:text-slate-400">
               Status da Carga
             </p>
             <p
               className={`text-2xl font-headline font-bold ${
                 uploadStatus === "success"
-                  ? "text-tertiary"
+                  ? "text-emerald-600 dark:text-emerald-400"
                   : uploadStatus === "error"
-                    ? "text-error"
-                    : "text-slate-700"
+                    ? "text-rose-600 dark:text-rose-400"
+                    : "text-slate-700 dark:text-slate-100"
               }`}
             >
               {renderStatusText()}
@@ -520,7 +520,7 @@ export default function ImportPage() {
 
       <div className="grid grid-cols-12 gap-8">
         <div className="col-span-12 lg:col-span-4 space-y-6">
-          <section className="bg-surface-container-lowest p-8 rounded-xl shadow-sm border border-outline-variant/10 flex flex-col gap-6">
+          <section className="bg-surface-container-lowest p-8 rounded-xl shadow-sm border border-slate-200/80 dark:border-[#1e3264] flex flex-col gap-6">
             <div className="flex justify-between items-start">
               <div className="flex items-center gap-2">
                 <h2 className="text-xl font-headline font-bold text-primary">
@@ -528,20 +528,20 @@ export default function ImportPage() {
                 </h2>
                 <Info className="w-5 h-5 text-primary cursor-help" />
               </div>
-              <FileText className="w-6 h-6 text-slate-300" />
+              <FileText className="w-6 h-6 text-slate-300 dark:text-slate-600" />
             </div>
 
             <div className="space-y-3">
-              <label className="text-[11px] font-bold uppercase tracking-widest text-slate-500 block">
+              <label className="text-[11px] font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 block">
                 Tipo de Importação
               </label>
               <div className="grid grid-cols-1 gap-2">
                 <button
                   onClick={() => setImportType("fechamento")}
-                  className={`flex items-center gap-3 p-3 rounded-lg text-left transition-all ${
+                  className={`flex items-center gap-3 p-3 rounded-lg text-left transition-all cursor-pointer ${
                     importType === "fechamento"
-                      ? "border-2 border-primary bg-primary/5"
-                      : "border border-outline-variant/30 hover:border-primary/50 group"
+                      ? "border-2 border-primary bg-indigo-50/50 dark:bg-indigo-500/15"
+                      : "border border-slate-200/80 dark:border-[#1e3264] hover:border-indigo-400/60 group"
                   }`}
                 >
                   <AlertTriangle
@@ -549,91 +549,91 @@ export default function ImportPage() {
                   />
                   <div>
                     <p
-                      className={`text-xs font-bold uppercase tracking-tight ${importType === "fechamento" ? "text-primary" : "text-slate-700"}`}
+                      className={`text-xs font-bold uppercase tracking-tight ${importType === "fechamento" ? "text-primary" : "text-slate-700 dark:text-slate-200"}`}
                     >
                       Fechamento Mês
                     </p>
                     <p
-                      className={`text-[10px] ${importType === "fechamento" ? "text-slate-500 italic" : "text-slate-400"}`}
+                      className={`text-[10px] ${importType === "fechamento" ? "text-slate-500 dark:text-slate-400 italic" : "text-slate-400"}`}
                     >
                       Movimentação Setorial
                     </p>
                   </div>
                   <div
-                    className={`ml-auto w-4 h-4 rounded-full ${importType === "fechamento" ? "border-4 border-primary" : "border border-slate-300"}`}
+                    className={`ml-auto w-4 h-4 rounded-full ${importType === "fechamento" ? "border-4 border-primary" : "border border-slate-300 dark:border-[#29407a]"}`}
                   />
                 </button>
 
                 <button
                   onClick={() => setImportType("products_base")}
-                  className={`flex items-center gap-3 p-3 rounded-lg text-left transition-all ${
+                  className={`flex items-center gap-3 p-3 rounded-lg text-left transition-all cursor-pointer ${
                     importType === "products_base"
-                      ? "border-2 border-primary bg-primary/5"
-                      : "border border-outline-variant/30 hover:border-primary/50 group"
+                      ? "border-2 border-primary bg-indigo-50/50 dark:bg-indigo-500/15"
+                      : "border border-slate-200/80 dark:border-[#1e3264] hover:border-indigo-400/60 group"
                   }`}
                 >
                   <Database
                     className={`w-5 h-5 ${importType === "products_base" ? "text-primary" : "text-slate-400 group-hover:text-primary"}`}
                   />
                   <div>
-                    <p className={`text-xs font-bold uppercase tracking-tight ${importType === "products_base" ? "text-primary" : "text-slate-700"}`}>
+                    <p className={`text-xs font-bold uppercase tracking-tight ${importType === "products_base" ? "text-primary" : "text-slate-700 dark:text-slate-200"}`}>
                       Dicionário de Produtos
                     </p>
                   </div>
-                  <div className={`ml-auto w-4 h-4 rounded-full ${importType === "products_base" ? "border-4 border-primary" : "border border-slate-300"}`} />
+                  <div className={`ml-auto w-4 h-4 rounded-full ${importType === "products_base" ? "border-4 border-primary" : "border border-slate-300 dark:border-[#29407a]"}`} />
                 </button>
 
                 <button
                   onClick={() => setImportType("entradas_setor")}
-                  className={`flex items-center gap-3 p-3 rounded-lg text-left transition-all ${
+                  className={`flex items-center gap-3 p-3 rounded-lg text-left transition-all cursor-pointer ${
                     importType === "entradas_setor"
-                      ? "border-2 border-primary bg-primary/5"
-                      : "border border-outline-variant/30 hover:border-primary/50 group"
+                      ? "border-2 border-primary bg-indigo-50/50 dark:bg-indigo-500/15"
+                      : "border border-slate-200/80 dark:border-[#1e3264] hover:border-indigo-400/60 group"
                   }`}
                 >
                   <Inbox
                     className={`w-5 h-5 ${importType === "entradas_setor" ? "text-primary" : "text-slate-400 group-hover:text-primary"}`}
                   />
                   <div>
-                    <p className={`text-xs font-bold uppercase tracking-tight ${importType === "entradas_setor" ? "text-primary" : "text-slate-700"}`}>
+                    <p className={`text-xs font-bold uppercase tracking-tight ${importType === "entradas_setor" ? "text-primary" : "text-slate-700 dark:text-slate-200"}`}>
                       Entradas no Setor
                     </p>
                   </div>
-                  <div className={`ml-auto w-4 h-4 rounded-full ${importType === "entradas_setor" ? "border-4 border-primary" : "border border-slate-300"}`} />
+                  <div className={`ml-auto w-4 h-4 rounded-full ${importType === "entradas_setor" ? "border-4 border-primary" : "border border-slate-300 dark:border-[#29407a]"}`} />
                 </button>
 
                 <button
                   onClick={() => setImportType("saidas_setor")}
-                  className={`flex items-center gap-3 p-3 rounded-lg text-left transition-all ${
+                  className={`flex items-center gap-3 p-3 rounded-lg text-left transition-all cursor-pointer ${
                     importType === "saidas_setor"
-                      ? "border-2 border-primary bg-primary/5"
-                      : "border border-outline-variant/30 hover:border-primary/50 group"
+                      ? "border-2 border-primary bg-indigo-50/50 dark:bg-indigo-500/15"
+                      : "border border-slate-200/80 dark:border-[#1e3264] hover:border-indigo-400/60 group"
                   }`}
                 >
                   <ArrowRightLeft
                     className={`w-5 h-5 ${importType === "saidas_setor" ? "text-primary" : "text-slate-400 group-hover:text-primary"}`}
                   />
                   <div>
-                    <p className={`text-xs font-bold uppercase tracking-tight ${importType === "saidas_setor" ? "text-primary" : "text-slate-700"}`}>
+                    <p className={`text-xs font-bold uppercase tracking-tight ${importType === "saidas_setor" ? "text-primary" : "text-slate-700 dark:text-slate-200"}`}>
                       Saídas do Setor
                     </p>
                   </div>
-                  <div className={`ml-auto w-4 h-4 rounded-full ${importType === "saidas_setor" ? "border-4 border-primary" : "border border-slate-300"}`} />
+                  <div className={`ml-auto w-4 h-4 rounded-full ${importType === "saidas_setor" ? "border-4 border-primary" : "border border-slate-300 dark:border-[#29407a]"}`} />
                 </button>
               </div>
             </div>
 
-            <div className="pt-4 border-t border-slate-100">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-3">
+            <div className="pt-4 border-t border-slate-100 dark:border-[#1c2e5e]">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-3">
                 Upload do Arquivo
               </h3>
-              <div className="group relative bg-surface-container-highest/50 border-2 border-dashed border-outline-variant/30 rounded-xl p-8 text-center transition-all hover:bg-indigo-50 hover:border-indigo-200">
+              <div className="group relative bg-slate-100/70 dark:bg-[#132247] border-2 border-dashed border-slate-300 dark:border-[#29407a] rounded-xl p-8 text-center transition-all hover:bg-indigo-50 dark:hover:bg-[#172957] hover:border-indigo-300 dark:hover:border-indigo-500/50">
                 <Upload className="w-10 h-10 text-slate-400 group-hover:text-primary transition-colors mx-auto mb-2" />
-                <p className="text-xs font-medium text-slate-600 mb-1">
+                <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
                   Arraste a planilha (.xls, .xlsx)
                 </p>
                 <div className="mt-2 flex flex-col items-center gap-2">
-                  <button className="px-4 py-1.5 bg-white text-primary text-[10px] font-bold border border-primary/20 rounded shadow-sm hover:bg-indigo-50 transition-colors uppercase tracking-wider relative">
+                  <button className="px-4 py-1.5 bg-white dark:bg-[#0f1b38] text-primary text-[10px] font-bold border border-indigo-200 dark:border-[#1e3264] rounded shadow-xs hover:bg-indigo-50 dark:hover:bg-[#162752] transition-colors uppercase tracking-wider relative">
                     <input
                       type="file"
                       accept=".xlsx, .xls"
@@ -657,30 +657,30 @@ export default function ImportPage() {
         </div>
 
         <div className="col-span-12 lg:col-span-8 space-y-6">
-          <section className="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/10 overflow-hidden h-full flex flex-col">
-            <div className="p-6 border-b border-slate-50 flex justify-between items-center bg-surface-container-low/30">
+          <section className="bg-surface-container-lowest rounded-xl shadow-sm border border-slate-200/80 dark:border-[#1e3264] overflow-hidden h-full flex flex-col">
+            <div className="p-6 border-b border-slate-100 dark:border-[#1c2e5e] flex justify-between items-center bg-slate-50/50 dark:bg-[#0c1732]">
               <h2 className="text-lg font-headline font-bold text-primary">
                 Status e Prévia
               </h2>
               <button 
                 onClick={() => setShowStructure(!showStructure)}
-                className="flex items-center gap-2 px-4 py-1.5 border border-primary/30 text-primary text-[10px] font-bold rounded hover:bg-primary/5 transition-all uppercase tracking-widest"
+                className="flex items-center gap-2 px-4 py-1.5 border border-primary/30 text-primary text-[10px] font-bold rounded hover:bg-primary/10 transition-all uppercase tracking-widest cursor-pointer"
               >
                 {showStructure ? "Ocultar Estrutura Padrão" : "Ver Estrutura Padrão"}
               </button>
             </div>
 
-            <div className="flex-1 overflow-x-auto custom-scrollbar p-6 bg-slate-50/30 flex flex-col">
+            <div className="flex-1 overflow-x-auto custom-scrollbar p-6 bg-slate-50/30 dark:bg-[#0c1732]/40 flex flex-col">
               {showStructure ? (
-                <div className="flex-1 flex flex-col items-center justify-center text-slate-700 p-10 text-center animate-in fade-in zoom-in-95 duration-200">
+                <div className="flex-1 flex flex-col items-center justify-center text-slate-700 dark:text-slate-200 p-10 text-center animate-in fade-in zoom-in-95 duration-200">
                   <h3 className="text-xl font-headline font-bold mb-6 text-primary">
                     Estrutura Exigida
                   </h3>
-                  <div className="bg-white p-4 rounded-lg shadow-sm border border-outline-variant/10 w-full max-w-lg text-left">
-                    <p className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-3 border-b pb-2">
+                  <div className="bg-white dark:bg-[#0f1b38] p-4 rounded-lg shadow-sm border border-slate-200/80 dark:border-[#1e3264] w-full max-w-lg text-left">
+                    <p className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-3 border-b border-slate-100 dark:border-[#1c2e5e] pb-2">
                        {importType === 'monitoring' ? 'Monitoramento da Equipe' : importType === 'products_base' ? 'Dicionário de Produtos' : importType === 'attendance' ? 'Atrasos de Ponto' : importType === 'entradas_setor' ? 'Entradas no Setor' : importType === 'saidas_setor' ? 'Saídas do Setor' : 'Fechamento Mês'}
                     </p>
-                    <ul className="grid grid-cols-2 gap-2 text-[10px] font-bold text-slate-700 uppercase">
+                    <ul className="grid grid-cols-2 gap-2 text-[10px] font-bold text-slate-700 dark:text-slate-200 uppercase">
                       {(importType === "monitoring"
                         ? MONITORING_COLUMNS
                         : importType === "fechamento"
@@ -694,7 +694,7 @@ export default function ImportPage() {
                                 : ATTENDANCE_COLUMNS
                       ).map((col) => (
                         <li key={col} className="flex items-center gap-1.5 truncate" title={col}>
-                          <CheckCircle2 className="w-3 h-3 text-tertiary shrink-0" /> {col}
+                          <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" /> {col}
                         </li>
                       ))}
                     </ul>
@@ -723,7 +723,7 @@ export default function ImportPage() {
               )}
 
               {uploadStatus === "success" && (
-                <div className="flex-1 flex flex-col items-center justify-center text-on-tertiary-container p-10 text-center bg-tertiary-fixed/10 rounded-xl border border-tertiary-fixed/30">
+                <div className="flex-1 flex flex-col items-center justify-center text-emerald-700 dark:text-emerald-300 p-10 text-center bg-emerald-50/50 dark:bg-emerald-500/10 rounded-xl border border-emerald-200 dark:border-emerald-500/30">
                   <CheckCircle2 className="w-16 h-16 mb-4" />
                   <h3 className="text-xl font-headline font-bold mb-2">
                     Estrutura Validada com Sucesso!
@@ -733,11 +733,11 @@ export default function ImportPage() {
                     colunas para o módulo selecionado.
                   </p>
 
-                  <div className="bg-white p-4 rounded-lg shadow-sm border border-outline-variant/10 w-full max-w-lg text-left">
-                    <p className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-3 border-b pb-2">
+                  <div className="bg-white dark:bg-[#0f1b38] p-4 rounded-lg shadow-sm border border-slate-200/80 dark:border-[#1e3264] w-full max-w-lg text-left">
+                    <p className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-3 border-b border-slate-100 dark:border-[#1c2e5e] pb-2">
                       Colunas Identificadas
                     </p>
-                    <ul className="grid grid-cols-2 gap-2 text-[10px] font-bold text-slate-700 uppercase">
+                    <ul className="grid grid-cols-2 gap-2 text-[10px] font-bold text-slate-700 dark:text-slate-200 uppercase">
                       {(importType === "monitoring"
                         ? MONITORING_COLUMNS
                         : importType === "fechamento"
@@ -755,7 +755,7 @@ export default function ImportPage() {
                           className="flex items-center gap-1.5 truncate"
                           title={col}
                         >
-                          <CheckCircle2 className="w-3 h-3 text-tertiary shrink-0" />{" "}
+                          <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" />{" "}
                           {col}
                         </li>
                       ))}
@@ -765,14 +765,14 @@ export default function ImportPage() {
               )}
 
               {uploadStatus === "error" && (
-                <div className="flex-1 flex flex-col items-start justify-center p-8 bg-error-container/20 rounded-xl border border-error/20">
-                  <div className="flex items-center gap-3 mb-4 text-error">
+                <div className="flex-1 flex flex-col items-start justify-center p-8 bg-rose-50/70 dark:bg-rose-500/10 rounded-xl border border-rose-200 dark:border-rose-500/30">
+                  <div className="flex items-center gap-3 mb-4 text-rose-600 dark:text-rose-400">
                     <XCircle className="w-8 h-8" />
                     <h3 className="text-xl font-headline font-bold">
                       Mapeamento Incorreto
                     </h3>
                   </div>
-                  <p className="text-sm font-medium text-slate-700 mb-6">
+                  <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-6">
                     O arquivo "{fileName}" não possui a estrutura exigida. As
                     seguintes colunas não foram encontradas na primeira linha da
                     planilha:
@@ -781,13 +781,13 @@ export default function ImportPage() {
                     {errorDetails.map((err, idx) => (
                       <li
                         key={idx}
-                        className="flex items-center gap-2 bg-white px-4 py-2 rounded border border-error/10 text-xs font-bold text-error uppercase shadow-sm"
+                        className="flex items-center gap-2 bg-white dark:bg-[#0f1b38] px-4 py-2 rounded border border-rose-200 dark:border-rose-500/30 text-xs font-bold text-rose-600 dark:text-rose-300 uppercase shadow-xs"
                       >
                         <AlertTriangle className="w-4 h-4 shrink-0" /> {err}
                       </li>
                     ))}
                   </ul>
-                  <p className="text-xs text-slate-500 font-medium">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                     Corrija sua planilha e tente enviar novamente.
                   </p>
                 </div>
@@ -796,8 +796,8 @@ export default function ImportPage() {
               )}
             </div>
 
-            <div className="p-8 bg-surface-container-low/20 flex flex-col items-center border-t border-outline-variant/5">
-              <p className="text-sm text-slate-500 mb-6 text-center max-w-sm font-medium">
+            <div className="p-8 bg-slate-50/50 dark:bg-[#0c1732] flex flex-col items-center border-t border-slate-100 dark:border-[#1c2e5e]">
+              <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 text-center max-w-sm font-medium">
                 Certifique-se de que o arquivo segue a arquitetura do respectivo
                 módulo antes de prosseguir com a consolidação final.
               </p>
@@ -806,8 +806,8 @@ export default function ImportPage() {
                 onClick={handleSaveAndStart}
                 className={`w-full sm:w-auto px-12 py-4 rounded-md font-bold transition-all flex items-center justify-center gap-3 group shadow-lg uppercase tracking-widest text-sm ${
                   uploadStatus === "success"
-                    ? "bg-primary text-white hover:bg-primary/90 cursor-pointer"
-                    : "bg-slate-200 text-slate-400 cursor-not-allowed shadow-none"
+                    ? "bg-indigo-900 dark:bg-indigo-600 text-white hover:bg-indigo-800 dark:hover:bg-indigo-500 cursor-pointer"
+                    : "bg-slate-200 dark:bg-[#162752] text-slate-400 cursor-not-allowed shadow-none"
                 }`}
               >
                 <CheckCircle2 className="w-5 h-5" />
@@ -834,7 +834,7 @@ export default function ImportPage() {
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="w-10 h-10 rounded-full border-2 border-primary-container overflow-hidden bg-slate-200"
+                className="w-10 h-10 rounded-full border-2 border-primary-container overflow-hidden bg-slate-200 dark:bg-[#132247]"
               >
                 <img
                   src={`https://picsum.photos/seed/auditor${i}/100/100`}
@@ -854,24 +854,24 @@ export default function ImportPage() {
         <h2 className="text-xl font-headline font-bold text-primary flex items-center gap-2">
           <Clock className="w-5 h-5" /> Histórico Dinâmico de Lotes
         </h2>
-        <div className="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/10 overflow-hidden relative min-h-[150px]">
+        <div className="bg-surface-container-lowest rounded-xl shadow-sm border border-slate-200/80 dark:border-[#1e3264] overflow-hidden relative min-h-[150px]">
           {importHistory.length === 0 ? (
             <div className="p-10 flex flex-col items-center justify-center text-slate-400">
                <span className="text-sm font-medium">Nenhum lote importado recentemente.</span>
                <span className="text-xs">Os últimos arquivos consolidados aparecerão aqui.</span>
             </div>
           ) : (
-            <div className="divide-y divide-outline-variant/5">
+            <div className="divide-y divide-slate-100 dark:divide-[#1c2e5e]">
               {importHistory.map((history) => (
-                <div key={history.id} className="p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-slate-50/50 transition-colors">
+                <div key={history.id} className="p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-slate-50/60 dark:hover:bg-[#132247] transition-colors">
                    <div className="flex items-start gap-4">
-                     <div className="w-10 h-10 bg-indigo-50 text-indigo-500 rounded-lg flex items-center justify-center shrink-0">
+                     <div className="w-10 h-10 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-500 dark:text-indigo-400 rounded-lg flex items-center justify-center shrink-0">
                        <FileText className="w-5 h-5" />
                      </div>
                      <div>
-                       <h3 className="text-sm font-bold text-slate-800 break-all">{history.file_name}</h3>
-                       <div className="flex flex-wrap items-center gap-3 mt-1 text-xs text-slate-500">
-                         <span className="flex items-center gap-1 font-medium bg-slate-100 px-2 py-0.5 rounded">
+                       <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100 break-all">{history.file_name}</h3>
+                       <div className="flex flex-wrap items-center gap-3 mt-1 text-xs text-slate-500 dark:text-slate-400">
+                         <span className="flex items-center gap-1 font-medium bg-slate-100 dark:bg-[#162752] text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded">
                             {history.module === 'monitoring' ? <Users className="w-3 h-3" /> : history.module === 'entradas_setor' ? <Inbox className="w-3 h-3" /> : history.module === 'saidas_setor' ? <ArrowRightLeft className="w-3 h-3" /> : history.module.includes('maintenance') || history.module === 'scheduling' ? <PenTool className="w-3 h-3" /> : <AlertTriangle className="w-3 h-3" />}
                             {history.module === 'monitoring' ? 'Monitoramento' : history.module === 'entradas_setor' ? 'Entradas Setor' : history.module === 'saidas_setor' ? 'Saídas Setor' : history.module === 'maintenance_in' ? 'Entrada Manut.' : history.module === 'maintenance_out' ? 'Saída Manut.' : history.module === 'scheduling' ? 'Agendamentos' : history.module === 'products_base' ? 'Dicionário Produtos' : history.module === 'attendance' ? 'Ponto' : history.module === 'fechamento' ? 'Fechamento' : 'Outros'}
                          </span>
@@ -881,7 +881,7 @@ export default function ImportPage() {
                          </span>
                          {history.users?.name && (
                            <span className="flex items-center gap-1">
-                             <span className="w-4 h-4 bg-primary text-white rounded-full flex items-center justify-center text-[8px] font-bold">
+                             <span className="w-4 h-4 bg-indigo-600 text-white rounded-full flex items-center justify-center text-[8px] font-bold">
                                {history.users.name.charAt(0).toUpperCase()}
                              </span>
                              {history.users.name}
@@ -893,7 +893,7 @@ export default function ImportPage() {
                    
                    <button 
                      onClick={() => handleDeleteHistory(history.id, history.file_name)}
-                     className="px-3 py-2 bg-error-container/30 text-error rounded hover:bg-error-container cursor-pointer transition-colors flex items-center gap-2 text-xs font-bold"
+                     className="px-3 py-2 bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-200/70 dark:border-rose-500/30 rounded hover:bg-rose-100 dark:hover:bg-rose-500/25 cursor-pointer transition-colors flex items-center gap-2 text-xs font-bold"
                      title={`Excluir registros de ${history.file_name}`}
                    >
                      <Trash2 className="w-4 h-4" /> Excluir Lote

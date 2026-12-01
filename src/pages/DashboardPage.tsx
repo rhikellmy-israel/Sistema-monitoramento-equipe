@@ -43,8 +43,10 @@ import Pagination from "../components/Pagination";
 import { DateFilterMode, isDateMatch, formatToBR, normalizeDateToISO } from "../lib/dateUtils";
 import ReportMonitoramento from "../components/reports/ReportMonitoramento";
 import { exportNodeToPng, getFilterPeriodLabel, getReportFilename } from "../lib/exportReportPng";
+import { useIsDarkMode } from "../lib/theme";
 
 export default function DashboardPage() {
+  const isDark = useIsDarkMode();
   const { monitoringData, productionEntries, users } = useData();
   const [selectedFuncionarios, setSelectedFuncionarios] = useState<string[]>([]);
   const [filterMode, setFilterMode] = useState<DateFilterMode>("Todas");
@@ -369,17 +371,18 @@ export default function DashboardPage() {
           <h1 className="text-4xl font-extrabold text-primary font-headline tracking-tight">
             Monitoramento da Equipe
           </h1>
-          <p className="text-slate-500 text-lg leading-relaxed mt-2">
+          <p className="text-slate-500 dark:text-slate-400 text-lg leading-relaxed mt-2">
             Monitoramento detalhado de performance, equipamentos limpos e testados.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-4">
-          <div className="flex flex-col sm:flex-row gap-4 bg-surface-container-low p-2 rounded-xl shadow-sm border border-outline-variant/10">
+          <div className="flex flex-col sm:flex-row gap-3 bg-slate-100/80 dark:bg-[#0c1732] p-1.5 rounded-xl shadow-xs border border-slate-200/80 dark:border-[#1e3264]">
             <DateFilter 
                mode={filterMode} 
                value={filterValue} 
                onChange={(m, v) => { setFilterMode(m); setFilterValue(v); }} 
+               className="border-0 shadow-none p-0 bg-transparent dark:bg-transparent"
             />
             
             {/* Multi-Select de Colaboradores Reativo à Data */}
@@ -388,25 +391,25 @@ export default function DashboardPage() {
                 type="button"
                 onClick={() => setIsFuncDropdownOpen(!isFuncDropdownOpen)}
                 className={cn(
-                  "flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-surface-container-lowest border transition-all text-xs sm:text-sm font-bold cursor-pointer select-none",
-                  isFuncDropdownOpen ? "ring-2 ring-primary/20 border-primary/40 shadow-xs" : "border-transparent hover:border-slate-200"
+                  "flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white dark:bg-[#0f1b38] border transition-all text-xs sm:text-sm font-bold cursor-pointer select-none h-full",
+                  isFuncDropdownOpen ? "ring-2 ring-primary/20 border-primary/40 shadow-xs" : "border-slate-200/70 dark:border-[#1e3264] hover:border-slate-300 dark:hover:border-indigo-500/40"
                 )}
               >
                 <Users className="w-4 h-4 text-primary shrink-0" />
                 <div className="flex items-center gap-1.5 truncate max-w-[180px]">
                   {selectedFuncionarios.length === 0 ? (
                     <>
-                      <span className="text-slate-700">Visão Global</span>
-                      <span className="px-1.5 py-0.2 bg-slate-100 text-slate-500 rounded text-[10px] font-extrabold">
+                      <span className="text-slate-700 dark:text-slate-100">Visão Global</span>
+                      <span className="px-1.5 py-0.5 bg-slate-100 dark:bg-[#162752] text-slate-500 dark:text-slate-300 rounded text-[10px] font-extrabold">
                         {availableFuncionarios.length}
                       </span>
                     </>
                   ) : selectedFuncionarios.length === 1 ? (
-                    <span className="text-slate-800 font-extrabold truncate">
+                    <span className="text-slate-800 dark:text-slate-100 font-extrabold truncate">
                       {selectedFuncionarios[0]}
                     </span>
                   ) : (
-                    <span className="text-indigo-600 font-black">
+                    <span className="text-indigo-600 dark:text-indigo-400 font-black">
                       {selectedFuncionarios.length} colaboradores
                     </span>
                   )}
@@ -421,7 +424,7 @@ export default function DashboardPage() {
                       handleClearAllFuncionarios();
                     }}
                     title="Limpar seleção"
-                    className="p-0.5 hover:bg-slate-200 rounded-full text-slate-400 hover:text-slate-600 cursor-pointer"
+                    className="p-0.5 hover:bg-slate-200 dark:hover:bg-[#162752] rounded-full text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                   </span>
@@ -432,7 +435,7 @@ export default function DashboardPage() {
 
               {/* Menu Dropdown Flutuante */}
               {isFuncDropdownOpen && (
-                <div className="absolute right-0 sm:left-0 mt-2 w-72 sm:w-80 bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-3 z-50 animate-in fade-in zoom-in-95 duration-150">
+                <div className="absolute right-0 sm:left-0 mt-2 w-72 sm:w-80 bg-white dark:bg-[#0f1b38] rounded-2xl shadow-2xl border border-slate-200/90 dark:border-[#1e3264] p-3 z-50 animate-in fade-in zoom-in-95 duration-150">
                   {/* Busca Interna */}
                   <div className="relative mb-2">
                     <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -441,14 +444,14 @@ export default function DashboardPage() {
                       placeholder="Buscar colaborador..."
                       value={collabSearch}
                       onChange={(e) => setCollabSearch(e.target.value)}
-                      className="w-full pl-8 pr-7 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 outline-none focus:border-indigo-500 focus:bg-white transition-all font-medium"
+                      className="w-full pl-8 pr-7 py-1.5 bg-slate-50 dark:bg-[#0b142b] border border-slate-200 dark:border-[#1e3264] rounded-xl text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 outline-none focus:border-indigo-500 transition-all font-medium"
                       onClick={(e) => e.stopPropagation()}
                     />
                     {collabSearch && (
                       <button 
                         type="button"
                         onClick={(e) => { e.stopPropagation(); setCollabSearch(""); }}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -456,11 +459,11 @@ export default function DashboardPage() {
                   </div>
 
                   {/* Ações Rápidas */}
-                  <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100 px-1 text-[11px] font-bold">
+                  <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100 dark:border-[#1c2e5e] px-1 text-[11px] font-bold">
                     <button
                       type="button"
                       onClick={handleSelectAllFuncionarios}
-                      className="text-indigo-600 hover:text-indigo-800 transition-colors cursor-pointer"
+                      className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-300 transition-colors cursor-pointer"
                     >
                       Selecionar Todos ({availableFuncionarios.length})
                     </button>
@@ -491,8 +494,8 @@ export default function DashboardPage() {
                             className={cn(
                               "flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all select-none",
                               isSelected
-                                ? "bg-indigo-50/90 text-indigo-950 border border-indigo-200/80 shadow-xs"
-                                : "hover:bg-slate-50 text-slate-700 border border-transparent"
+                                ? "bg-indigo-50/90 dark:bg-indigo-500/15 text-indigo-950 dark:text-indigo-200 border border-indigo-200/80 dark:border-indigo-500/30 shadow-xs"
+                                : "hover:bg-slate-50 dark:hover:bg-[#132247] text-slate-700 dark:text-slate-300 border border-transparent"
                             )}
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
@@ -501,14 +504,14 @@ export default function DashboardPage() {
                                   "w-4 h-4 rounded border flex items-center justify-center transition-all shrink-0",
                                   isSelected
                                     ? "bg-indigo-600 border-indigo-600 text-white shadow-xs"
-                                    : "border-slate-300 bg-white"
+                                    : "border-slate-300 dark:border-[#29407a] bg-white dark:bg-[#0b142b]"
                                 )}
                               >
                                 {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
                               </div>
                               <span className="truncate">{f.name}</span>
                             </div>
-                            <span className="text-[10px] font-extrabold text-slate-500 shrink-0 ml-2 bg-slate-100 px-2 py-0.5 rounded-md">
+                            <span className="text-[10px] font-extrabold text-slate-500 dark:text-slate-300 shrink-0 ml-2 bg-slate-100 dark:bg-[#162752] px-2 py-0.5 rounded-md">
                               {f.total.toLocaleString()} un
                             </span>
                           </div>
@@ -518,10 +521,10 @@ export default function DashboardPage() {
                   </div>
 
                   {/* Rodapé Informativo */}
-                  <div className="pt-2 mt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400 font-bold px-1">
+                  <div className="pt-2 mt-2 border-t border-slate-100 dark:border-[#1c2e5e] flex items-center justify-between text-[10px] text-slate-400 font-bold px-1">
                     <span>{availableFuncionarios.length} ativos no período</span>
                     {selectedFuncionarios.length > 0 && (
-                      <span className="text-indigo-600">{selectedFuncionarios.length} selecionados</span>
+                      <span className="text-indigo-600 dark:text-indigo-400">{selectedFuncionarios.length} selecionados</span>
                     )}
                   </div>
                 </div>
@@ -535,7 +538,7 @@ export default function DashboardPage() {
             className={cn(
               "flex items-center gap-2.5 px-6 py-3 rounded-2xl text-sm font-bold transition-all shadow-sm cursor-pointer shrink-0",
               isGeneratingReport
-                ? "bg-slate-100 text-slate-400 cursor-not-allowed"
+                ? "bg-slate-100 dark:bg-[#162752] text-slate-400 cursor-not-allowed"
                 : "bg-gradient-to-r from-indigo-600 to-blue-600 text-white hover:from-indigo-700 hover:to-blue-700 hover:shadow-lg hover:shadow-indigo-500/25 active:scale-[0.98]"
             )}
           >
@@ -550,49 +553,49 @@ export default function DashboardPage() {
 
       {/* KPIs Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
-        <motion.div initial={{y:-20, opacity:0}} animate={{y:0, opacity:1}} transition={{delay:0.1}} className="bg-white p-7 rounded-3xl shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07)] border border-slate-100 hover:shadow-lg transition-all group overflow-hidden relative">
-          <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-blue-400 to-indigo-500" />
+        <motion.div initial={{y:-20, opacity:0}} animate={{y:0, opacity:1}} transition={{delay:0.1}} className="bg-white dark:bg-[#0f1b38] p-7 rounded-3xl shadow-sm border border-slate-100 dark:border-[#1e3264] hover:shadow-lg transition-all group overflow-hidden relative">
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-400 to-indigo-500" />
           <div className="flex justify-between items-start">
-            <div className="w-14 h-14 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-500 group-hover:scale-110 transition-transform">
+            <div className="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 flex items-center justify-center text-indigo-500 dark:text-indigo-400 group-hover:scale-105 transition-transform">
                <Layers className="w-7 h-7" />
             </div>
-            <span className="px-3 py-1 bg-slate-50 text-slate-500 rounded-full text-xs font-bold font-headline">Total</span>
+            <span className="px-3 py-1 bg-slate-100 dark:bg-[#162752] text-slate-500 dark:text-slate-300 rounded-full text-xs font-bold font-headline">Total</span>
           </div>
           <div className="mt-6">
             <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-1">Produção Geral</h3>
-            <div className="text-5xl font-black text-slate-800 font-headline tracking-tighter">
+            <div className="text-5xl font-black text-slate-800 dark:text-slate-100 font-headline tracking-tighter">
               <AnimatedCounter value={kpis.total} />
             </div>
           </div>
         </motion.div>
 
-        <motion.div initial={{y:-20, opacity:0}} animate={{y:0, opacity:1}} transition={{delay:0.2}} className="bg-white p-7 rounded-3xl shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07)] border border-slate-100 hover:shadow-lg transition-all group overflow-hidden relative">
-          <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-emerald-400 to-teal-500" />
+        <motion.div initial={{y:-20, opacity:0}} animate={{y:0, opacity:1}} transition={{delay:0.2}} className="bg-white dark:bg-[#0f1b38] p-7 rounded-3xl shadow-sm border border-slate-100 dark:border-[#1e3264] hover:shadow-lg transition-all group overflow-hidden relative">
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-400 to-teal-500" />
           <div className="flex justify-between items-start">
-            <div className="w-14 h-14 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-500 group-hover:scale-110 transition-transform">
+            <div className="w-14 h-14 rounded-2xl bg-emerald-50 dark:bg-emerald-500/15 flex items-center justify-center text-emerald-500 dark:text-emerald-400 group-hover:scale-105 transition-transform">
                <Brush className="w-7 h-7" />
             </div>
-            <span className="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-xs font-bold font-headline">Limpos</span>
+            <span className="px-3 py-1 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 rounded-full text-xs font-bold font-headline">Limpos</span>
           </div>
           <div className="mt-6">
             <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-1">Equip. Limpos</h3>
-            <div className="text-5xl font-black text-slate-800 font-headline tracking-tighter">
+            <div className="text-5xl font-black text-slate-800 dark:text-slate-100 font-headline tracking-tighter">
               <AnimatedCounter value={kpis.limpos} />
             </div>
           </div>
         </motion.div>
 
-        <motion.div initial={{y:-20, opacity:0}} animate={{y:0, opacity:1}} transition={{delay:0.3}} className="bg-white p-7 rounded-3xl shadow-[0_2px_15px_-3px_rgba(0,0,0,0.07)] border border-slate-100 hover:shadow-lg transition-all group overflow-hidden relative">
-          <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-amber-400 to-orange-500" />
+        <motion.div initial={{y:-20, opacity:0}} animate={{y:0, opacity:1}} transition={{delay:0.3}} className="bg-white dark:bg-[#0f1b38] p-7 rounded-3xl shadow-sm border border-slate-100 dark:border-[#1e3264] hover:shadow-lg transition-all group overflow-hidden relative">
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-400 to-orange-500" />
           <div className="flex justify-between items-start">
-            <div className="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-500 group-hover:scale-110 transition-transform">
+            <div className="w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-500/15 flex items-center justify-center text-amber-500 dark:text-amber-400 group-hover:scale-105 transition-transform">
                <MonitorCheck className="w-7 h-7" />
             </div>
-            <span className="px-3 py-1 bg-amber-50 text-amber-600 rounded-full text-xs font-bold font-headline">Testados</span>
+            <span className="px-3 py-1 bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300 rounded-full text-xs font-bold font-headline">Testados</span>
           </div>
           <div className="mt-6">
             <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-1">Equip. Testados</h3>
-            <div className="text-5xl font-black text-slate-800 font-headline tracking-tighter">
+            <div className="text-5xl font-black text-slate-800 dark:text-slate-100 font-headline tracking-tighter">
               <AnimatedCounter value={kpis.testados} />
             </div>
           </div>
@@ -601,10 +604,10 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Main Chart / Area */}
-        <div className="lg:col-span-2 bg-white rounded-3xl p-8 shadow-[0_2px_20px_-3px_rgba(0,0,0,0.05)] border border-slate-100">
+        <div className="lg:col-span-2 bg-white dark:bg-[#0f1b38] rounded-3xl p-8 shadow-sm border border-slate-100 dark:border-[#1e3264]">
           <div className="flex justify-between items-start mb-8">
             <div>
-              <h3 className="text-xl font-bold text-slate-900 font-headline tracking-tight">
+              <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 font-headline tracking-tight">
                 {selectedFuncionarios.length === 1
                   ? `Histórico de Produção — ${selectedFuncionarios[0]}`
                   : selectedFuncionarios.length > 1
@@ -623,9 +626,9 @@ export default function DashboardPage() {
 
           <div style={{ height: selectedFuncionarios.length === 1 ? 350 : Math.max(350, dataByFuncionario.length * 52), width: '100%' }}>
             {selectedFuncionarios.length !== 1 ? (
-              <ResponsiveContainer width="100%" height="100%">
+              <ResponsiveContainer width="100%" height="100%" debounce={80}>
                 <BarChart data={dataByFuncionario} layout="vertical" margin={{ top: 10, right: 40, left: 10, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" horizontal={false} opacity={0.4} />
+                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={isDark ? "#1e3264" : "#e2e8f0"} opacity={0.6} />
                   <XAxis type="number" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
                   <YAxis 
                     dataKey="name" 
@@ -633,15 +636,15 @@ export default function DashboardPage() {
                     width={120}
                     axisLine={false} 
                     tickLine={false} 
-                    tick={{ fontSize: 11, fontWeight: 700, fill: "#64748b" }}
+                    tick={{ fontSize: 11, fontWeight: 700, fill: isDark ? "#cbd5e1" : "#64748b" }}
                     tickFormatter={(value: string) => value.length > 16 ? value.substring(0, 14) + '…' : value}
                   />
                   <RechartsTooltip 
-                    cursor={{ fill: "#f1f5f9" }}
+                    cursor={{ fill: isDark ? "rgba(30, 50, 100, 0.35)" : "#f1f5f9" }}
                     content={({ active, payload, label }) => {
                         if (active && payload && payload.length) {
                             return (
-                                <div className="bg-slate-900 text-white p-4 rounded-2xl shadow-xl flex flex-col gap-2 border border-slate-800">
+                                <div className="bg-slate-900 dark:bg-[#081023] text-white p-4 rounded-2xl shadow-xl flex flex-col gap-2 border border-slate-800 dark:border-[#243b73]">
                                     <span className="text-sm font-bold text-slate-200">{label}</span>
                                     <div className="flex items-center justify-between gap-6">
                                         <div className="flex items-center gap-2"><span className="w-3 h-3 rounded bg-emerald-400" /> <span className="text-xs text-slate-400">Limpos</span></div>
@@ -661,36 +664,36 @@ export default function DashboardPage() {
                         return null;
                     }}
                   />
-                  <Legend iconType="circle" wrapperStyle={{ fontSize: '12px', fontWeight: 600, color: '#64748b' }} />
-                  <Bar name="Limpos" dataKey="limpos" fill="#34d399" radius={[0, 4, 4, 0]} maxBarSize={28} stackId="a">
+                  <Legend iconType="circle" wrapperStyle={{ fontSize: '12px', fontWeight: 600, color: isDark ? '#cbd5e1' : '#64748b' }} />
+                  <Bar name="Limpos" dataKey="limpos" fill="#10b981" radius={[0, 4, 4, 0]} maxBarSize={28} stackId="a">
                       <LabelList dataKey="limpos" position="insideRight" style={{ fill: '#fff', fontSize: 10, fontWeight: 800 }} formatter={(v: number) => v > 0 ? v : ''} />
                   </Bar>
-                  <Bar name="Testados" dataKey="testados" fill="#fbbf24" radius={[0, 4, 4, 0]} maxBarSize={28} stackId="a">
+                  <Bar name="Testados" dataKey="testados" fill="#f59e0b" radius={[0, 4, 4, 0]} maxBarSize={28} stackId="a">
                       <LabelList dataKey="testados" position="insideRight" style={{ fill: '#fff', fontSize: 10, fontWeight: 800 }} formatter={(v: number) => v > 0 ? v : ''} />
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-                <ResponsiveContainer width="100%" height="100%">
+                <ResponsiveContainer width="100%" height="100%" debounce={80}>
                     <AreaChart data={[...historicalRecords].reverse()} margin={{ top: 20, right: 0, left: -20, bottom: 0 }}>
                         <defs>
                             <linearGradient id="colorLimpos" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor="#34d399" stopOpacity={0.4} />
-                                <stop offset="95%" stopColor="#34d399" stopOpacity={0} />
+                                <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
+                                <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
                             </linearGradient>
                             <linearGradient id="colorTestados" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="5%" stopColor="#fbbf24" stopOpacity={0.4} />
-                                <stop offset="95%" stopColor="#fbbf24" stopOpacity={0} />
+                                <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.35} />
+                                <stop offset="95%" stopColor="#f59e0b" stopOpacity={0} />
                             </linearGradient>
                         </defs>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.4} />
-                        <XAxis dataKey="data_registro" axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 700, fill: "#64748b" }} />
+                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={isDark ? "#1e3264" : "#e2e8f0"} opacity={0.6} />
+                        <XAxis dataKey="data_registro" axisLine={false} tickLine={false} tick={{ fontSize: 11, fontWeight: 700, fill: isDark ? "#cbd5e1" : "#64748b" }} />
                         <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
                         <RechartsTooltip 
                              content={({ active, payload, label }) => {
                                 if (active && payload && payload.length) {
                                     return (
-                                        <div className="bg-slate-900 text-white p-4 rounded-2xl shadow-xl flex flex-col gap-2 border border-slate-800">
+                                        <div className="bg-slate-900 dark:bg-[#081023] text-white p-4 rounded-2xl shadow-xl flex flex-col gap-2 border border-slate-800 dark:border-[#243b73]">
                                             <span className="text-sm font-bold text-slate-200">{label}</span>
                                             {payload.map(p => (
                                               <div key={p.name} className="flex items-center justify-between gap-6">
@@ -708,8 +711,8 @@ export default function DashboardPage() {
                             }}
                         />
                         <Legend iconType="circle" wrapperStyle={{ fontSize: '12px', fontWeight: 600 }} />
-                        <Area type="monotone" name="Limpos" dataKey="limpos" stroke="#34d399" fillOpacity={1} fill="url(#colorLimpos)" strokeWidth={3} activeDot={{ r: 6 }} />
-                        <Area type="monotone" name="Testados" dataKey="testados" stroke="#fbbf24" fillOpacity={1} fill="url(#colorTestados)" strokeWidth={3} activeDot={{ r: 6 }} />
+                        <Area type="monotone" name="Limpos" dataKey="limpos" stroke="#10b981" fillOpacity={1} fill="url(#colorLimpos)" strokeWidth={3} activeDot={{ r: 6 }} />
+                        <Area type="monotone" name="Testados" dataKey="testados" stroke="#f59e0b" fillOpacity={1} fill="url(#colorTestados)" strokeWidth={3} activeDot={{ r: 6 }} />
                     </AreaChart>
                 </ResponsiveContainer>
             )}
@@ -717,15 +720,15 @@ export default function DashboardPage() {
         </div>
 
         {/* Right Side: Métricas de Fontes — Estagiários */}
-        <div className="bg-white rounded-3xl shadow-[0_2px_20px_-3px_rgba(0,0,0,0.05)] border border-slate-100 flex flex-col h-full overflow-hidden">
-             <div className="p-6 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
+        <div className="bg-white dark:bg-[#0f1b38] rounded-3xl shadow-sm border border-slate-100 dark:border-[#1e3264] flex flex-col h-full overflow-hidden">
+             <div className="p-6 border-b border-slate-100 dark:border-[#1c2e5e] bg-slate-50/50 dark:bg-[#0c1732] flex items-center justify-between">
                  <div>
-                   <h3 className="text-lg font-bold text-slate-800 font-headline flex items-center gap-2">
-                     <Zap className="w-5 h-5 text-indigo-600" /> Métricas de Fontes — Estagiários
+                   <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100 font-headline flex items-center gap-2">
+                     <Zap className="w-5 h-5 text-indigo-600 dark:text-indigo-400" /> Métricas de Fontes — Estagiários
                    </h3>
-                   <p className="text-xs text-slate-500 font-medium mt-0.5">Fontes testadas e descartadas registradas na Produção</p>
+                   <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">Fontes testadas e descartadas registradas na Produção</p>
                  </div>
-                 <span className="text-[10px] font-bold uppercase px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-full border border-indigo-100">
+                 <span className="text-[10px] font-bold uppercase px-2.5 py-1 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 rounded-full border border-indigo-100 dark:border-indigo-500/30 shrink-0">
                    {internPowerSupplyMetrics.length} {internPowerSupplyMetrics.length === 1 ? 'estagiário' : 'estagiários'}
                  </span>
              </div>
@@ -733,7 +736,7 @@ export default function DashboardPage() {
                  {internPowerSupplyMetrics.length === 0 ? (
                      <div className="flex flex-col items-center justify-center p-12 text-slate-400 text-center">
                          <Zap className="w-10 h-10 mb-3 opacity-30 text-indigo-400" />
-                         <span className="text-sm font-bold text-slate-600">Nenhum estagiário encontrado</span>
+                         <span className="text-sm font-bold text-slate-600 dark:text-slate-300">Nenhum estagiário encontrado</span>
                          <span className="text-xs mt-1 text-slate-400">Cadastre colaboradores estagiários na aba Admin ou registre testes de fontes na aba Produção.</span>
                      </div>
                  ) : (
@@ -743,42 +746,42 @@ export default function DashboardPage() {
                            animate={{ opacity: 1, y: 0 }}
                            transition={{ delay: idx * 0.04 }}
                            key={intern.id || intern.name}
-                           className="flex flex-col p-5 bg-slate-50/70 hover:bg-slate-100/90 border border-slate-200/70 hover:border-indigo-300 rounded-2xl transition-all shadow-sm"
+                           className="flex flex-col p-5 bg-slate-50/70 dark:bg-[#132247] hover:bg-slate-100/80 dark:hover:bg-[#172957] border border-slate-200/70 dark:border-[#1e3264] hover:border-indigo-300 dark:hover:border-indigo-500/40 rounded-2xl transition-all shadow-xs"
                         >
                             <div className="flex items-center justify-between gap-3 mb-4">
                                 <div className="flex items-center gap-3 min-w-0">
                                     {intern.photoUrl ? (
-                                      <img src={intern.photoUrl} alt={intern.name} className="w-10 h-10 rounded-full object-cover shadow-sm border border-slate-200 shrink-0" />
+                                      <img src={intern.photoUrl} alt={intern.name} className="w-10 h-10 rounded-full object-cover shadow-sm border border-slate-200 dark:border-[#243b73] shrink-0" />
                                     ) : (
                                       <div className="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white text-xs font-black shadow-sm shrink-0">
                                         {intern.name?.substring(0, 2).toUpperCase()}
                                       </div>
                                     )}
                                     <div className="min-w-0">
-                                      <h4 className="text-sm font-headline font-black text-slate-800 truncate" title={intern.name}>
+                                      <h4 className="text-sm font-headline font-black text-slate-800 dark:text-slate-100 truncate" title={intern.name}>
                                         {intern.name}
                                       </h4>
-                                      <span className="text-[9px] font-extrabold uppercase px-2 py-0.5 bg-violet-100/80 text-violet-700 rounded-md border border-violet-200/60 inline-block mt-0.5">
+                                      <span className="text-[9px] font-extrabold uppercase px-2 py-0.5 bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 rounded-md border border-indigo-200/60 dark:border-indigo-500/30 inline-block mt-0.5">
                                         Estagiário
                                       </span>
                                     </div>
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-3 pt-3 border-t border-slate-200/60">
-                                <div className="bg-white/80 border border-indigo-100 rounded-xl p-3 text-center shadow-xs">
-                                    <div className="text-[9px] font-extrabold text-indigo-600 uppercase tracking-widest mb-1 flex items-center justify-center gap-1">
-                                      <MonitorCheck className="w-3 h-3 text-indigo-500" /> Fontes Testadas
+                            <div className="grid grid-cols-2 gap-3 pt-3 border-t border-slate-200/60 dark:border-[#1e3264]">
+                                <div className="bg-white dark:bg-[#0f1b38] border border-indigo-100 dark:border-[#1e3264] rounded-xl p-3 text-center shadow-xs">
+                                    <div className="text-[9px] font-extrabold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest mb-1 flex items-center justify-center gap-1">
+                                      <MonitorCheck className="w-3 h-3 text-indigo-500 dark:text-indigo-400" /> Fontes Testadas
                                     </div>
-                                    <div className="text-2xl font-black text-indigo-700 font-headline">
+                                    <div className="text-2xl font-black text-indigo-700 dark:text-indigo-300 font-headline">
                                       {intern.fontesTestadas.toLocaleString('pt-BR')}
                                     </div>
                                 </div>
-                                <div className="bg-white/80 border border-rose-100 rounded-xl p-3 text-center shadow-xs">
-                                    <div className="text-[9px] font-extrabold text-rose-600 uppercase tracking-widest mb-1 flex items-center justify-center gap-1">
-                                      <Trash2 className="w-3 h-3 text-rose-500" /> Fontes Descartadas
+                                <div className="bg-white dark:bg-[#0f1b38] border border-rose-100 dark:border-[#1e3264] rounded-xl p-3 text-center shadow-xs">
+                                    <div className="text-[9px] font-extrabold text-rose-600 dark:text-rose-400 uppercase tracking-widest mb-1 flex items-center justify-center gap-1">
+                                      <Trash2 className="w-3 h-3 text-rose-500 dark:text-rose-400" /> Fontes Descartadas
                                     </div>
-                                    <div className="text-2xl font-black text-rose-600 font-headline">
+                                    <div className="text-2xl font-black text-rose-600 dark:text-rose-400 font-headline">
                                       {intern.fontesDescartadas.toLocaleString('pt-BR')}
                                     </div>
                                 </div>
@@ -799,40 +802,40 @@ export default function DashboardPage() {
       </div>
 
       {/* FECHAMENTO MENSAL CONSOLIDADO (Formato Tabela Limpa) */}
-      <section className="bg-white rounded-3xl shadow-[0_2px_20px_-3px_rgba(0,0,0,0.05)] border border-slate-100 overflow-hidden mt-10">
-          <div className="p-6 border-b border-slate-100 bg-slate-50/50 flex items-center gap-3">
+      <section className="bg-white dark:bg-[#0f1b38] rounded-3xl shadow-sm border border-slate-100 dark:border-[#1e3264] overflow-hidden mt-10">
+          <div className="p-6 border-b border-slate-100 dark:border-[#1c2e5e] bg-slate-50/50 dark:bg-[#0c1732] flex items-center gap-3">
               <Trophy className="w-6 h-6 text-amber-400" />
               <div>
-                  <h2 className="text-xl font-bold font-headline text-slate-800">Fechamento Mensal Consolidado</h2>
-                  <p className="text-slate-500 text-xs mt-0.5">Visão consolidada do faturamento e produção mensal da base.</p>
+                  <h2 className="text-xl font-bold font-headline text-slate-800 dark:text-slate-100">Fechamento Mensal Consolidado</h2>
+                  <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5">Visão consolidada do faturamento e produção mensal da base.</p>
               </div>
           </div>
           
           <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm text-slate-600">
-                <thead className="bg-white text-slate-400 font-bold uppercase tracking-widest text-[10px] border-b border-slate-100">
+              <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+                <thead className="bg-white dark:bg-[#0c1732] text-slate-400 font-bold uppercase tracking-widest text-[10px] border-b border-slate-100 dark:border-[#1c2e5e]">
                   <tr>
-                    <th className="p-5 pl-8 border-r border-slate-50 w-48">Período Referência</th>
-                    <th className="p-5 border-r border-slate-50">Volume (Dias Apurados)</th>
-                    <th className="p-5 border-r border-slate-50 text-emerald-500">Qtd. Limpos</th>
-                    <th className="p-5 border-r border-slate-50 text-amber-500">Qtd. Testados</th>
-                    <th className="p-5 pr-8 text-indigo-500 font-black">Produção Global</th>
+                    <th className="p-5 pl-8 border-r border-slate-50 dark:border-[#1c2e5e] w-48">Período Referência</th>
+                    <th className="p-5 border-r border-slate-50 dark:border-[#1c2e5e]">Volume (Dias Apurados)</th>
+                    <th className="p-5 border-r border-slate-50 dark:border-[#1c2e5e] text-emerald-500 dark:text-emerald-400">Qtd. Limpos</th>
+                    <th className="p-5 border-r border-slate-50 dark:border-[#1c2e5e] text-amber-500 dark:text-amber-400">Qtd. Testados</th>
+                    <th className="p-5 pr-8 text-indigo-500 dark:text-indigo-400 font-black">Produção Global</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50">
+                <tbody className="divide-y divide-slate-50 dark:divide-[#1c2e5e]">
                    {fechamentoMensal.slice((fechamentoPage - 1) * ITEMS_PER_PAGE, fechamentoPage * ITEMS_PER_PAGE).map((f, i) => (
                      <motion.tr 
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: i * 0.05 + 0.3, duration: 0.4 }}
                         key={f.month} 
-                        className="hover:bg-slate-50/50 transition-colors"
+                        className="hover:bg-slate-50/70 dark:hover:bg-[#132247] transition-colors"
                      >
-                        <td className="p-5 pl-8 font-black text-slate-700 font-headline text-base">{f.month}</td>
-                        <td className="p-5 font-bold text-slate-500 bg-slate-50/30">{f.diasTrabalhados} dias</td>
-                        <td className="p-5 text-emerald-600 font-black text-lg">{f.limpos.toLocaleString()}</td>
-                        <td className="p-5 text-amber-500 font-black text-lg bg-slate-50/30">{f.testados.toLocaleString()}</td>
-                        <td className="p-5 pr-8 text-indigo-600 font-black text-xl">{f.total.toLocaleString()}</td>
+                        <td className="p-5 pl-8 font-black text-slate-700 dark:text-slate-100 font-headline text-base">{f.month}</td>
+                        <td className="p-5 font-bold text-slate-500 dark:text-slate-400 bg-slate-50/30 dark:bg-[#0c1732]/40">{f.diasTrabalhados} dias</td>
+                        <td className="p-5 text-emerald-600 dark:text-emerald-400 font-black text-lg">{f.limpos.toLocaleString()}</td>
+                        <td className="p-5 text-amber-500 dark:text-amber-400 font-black text-lg bg-slate-50/30 dark:bg-[#0c1732]/40">{f.testados.toLocaleString()}</td>
+                        <td className="p-5 pr-8 text-indigo-600 dark:text-indigo-400 font-black text-xl">{f.total.toLocaleString()}</td>
                      </motion.tr>
                    ))}
                 </tbody>
@@ -845,7 +848,7 @@ export default function DashboardPage() {
                 className="px-6"
               />
               {fechamentoMensal.length === 0 && (
-                 <div className="p-12 text-center text-slate-400 font-medium bg-slate-50/30">
+                 <div className="p-12 text-center text-slate-400 font-medium bg-slate-50/30 dark:bg-[#0c1732]/40">
                      Nenhum fechamento disponível para o escopo selecionado.
                  </div>
               )}

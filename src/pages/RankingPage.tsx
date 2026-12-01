@@ -314,10 +314,10 @@ export default function RankingPage() {
       {/* HEADER E FILTROS */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div className="max-w-2xl">
-          <h1 className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-br from-indigo-950 via-indigo-800 to-brand-orange font-headline tracking-tighter mb-4 pt-2 pb-2 leading-snug">
+          <h1 className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-br from-indigo-950 via-indigo-800 to-brand-orange dark:from-slate-100 dark:via-indigo-300 dark:to-orange-400 font-headline tracking-tighter mb-4 pt-2 pb-2 leading-snug">
             Ranking de Excelência
           </h1>
-          <p className="text-slate-500 text-lg leading-relaxed font-medium">
+          <p className="text-slate-500 dark:text-slate-400 text-lg leading-relaxed font-medium">
             Métricas de produtividade, assiduidade e entregas unificadas. O pódio reflete os profissionais que elevaram o padrão no laboratório de testes.
           </p>
         </div>
@@ -328,18 +328,17 @@ export default function RankingPage() {
             mode={filterMode} 
             value={filterValue} 
             onChange={(m, v) => { setFilterMode(m); setFilterValue(v); }} 
-            className="bg-white/80 backdrop-blur"
           />
-          <div className="flex items-center gap-2 px-4 py-2 focus-within:ring-2 ring-indigo-500/20 rounded-xl bg-white border border-outline-variant/10 shadow-sm w-full">
+          <div className="flex items-center gap-2 px-4 py-2 focus-within:ring-2 ring-indigo-500/20 rounded-xl bg-white dark:bg-[#0f1b38] border border-slate-200/80 dark:border-[#1e3264] shadow-xs w-full">
              <span className="text-xs font-bold uppercase tracking-widest text-slate-400">Auditor</span>
              <select
                 value={filterFuncionario}
                 onChange={(e) => setFilterFuncionario(e.target.value)}
-                className="bg-transparent text-sm font-bold text-slate-700 outline-none cursor-pointer w-full"
+                className="bg-transparent text-sm font-bold text-slate-700 dark:text-slate-100 dark:bg-[#0f1b38] outline-none cursor-pointer w-full"
              >
-                <option value="Todos">Visão Universal</option>
+                <option value="Todos" className="dark:bg-[#0f1b38]">Visão Universal</option>
                 {auditors.map(a => (
-                    <option key={a.id} value={a.name.toUpperCase()}>{a.name}</option>
+                    <option key={a.id} value={a.name.toUpperCase()} className="dark:bg-[#0f1b38]">{a.name}</option>
                 ))}
              </select>
           </div>
@@ -347,13 +346,13 @@ export default function RankingPage() {
       </div>
 
       {!ranking || ranking.length === 0 ? (
-          <div className="flex flex-col items-center justify-center p-20 text-center space-y-6">
-            <div className="w-32 h-32 bg-slate-50 rounded-full flex items-center justify-center border border-slate-100 shadow-inner">
-               <Users className="w-12 h-12 text-slate-300" />
+          <div className="flex flex-col items-center justify-center p-20 text-center space-y-6 bg-white dark:bg-[#0f1b38] rounded-3xl border border-slate-100 dark:border-[#1e3264]">
+            <div className="w-32 h-32 bg-slate-50 dark:bg-[#132247] rounded-full flex items-center justify-center border border-slate-100 dark:border-[#1e3264] shadow-inner">
+               <Users className="w-12 h-12 text-slate-300 dark:text-slate-500" />
             </div>
             <div className="max-w-md">
-              <h2 className="text-2xl font-headline font-bold text-slate-700 mb-2">Sem Colaboradores Avaliados</h2>
-              <p className="text-slate-500 font-medium">Não há colaboradores ativos no momento para exibição.</p>
+              <h2 className="text-2xl font-headline font-bold text-slate-700 dark:text-slate-100 mb-2">Sem Colaboradores Avaliados</h2>
+              <p className="text-slate-500 dark:text-slate-400 font-medium">Não há colaboradores ativos no momento para exibição.</p>
             </div>
           </div>
       ) : (
@@ -448,34 +447,34 @@ export default function RankingPage() {
                 
                 {/* Stats de Pontuação Guia */}
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                    <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 group hover:border-emerald-200 transition-colors">
+                    <div className="bg-white dark:bg-[#0f1b38] rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-[#1e3264] group hover:border-emerald-200 dark:hover:border-emerald-500/40 transition-colors">
                         <p className="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Limpos</p>
-                        <p className="text-lg font-black text-emerald-600 mt-1 font-headline">+3 pts</p>
+                        <p className="text-lg font-black text-emerald-600 dark:text-emerald-400 mt-1 font-headline">+3 pts</p>
                     </div>
-                    <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 group hover:border-indigo-200 transition-colors">
+                    <div className="bg-white dark:bg-[#0f1b38] rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-[#1e3264] group hover:border-indigo-200 dark:hover:border-indigo-500/40 transition-colors">
                         <p className="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Testados</p>
-                        <p className="text-lg font-black text-indigo-900 mt-1 font-headline">+1 pt</p>
+                        <p className="text-lg font-black text-indigo-900 dark:text-indigo-300 mt-1 font-headline">+1 pt</p>
                     </div>
-                    <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 group hover:border-blue-200 transition-colors">
+                    <div className="bg-white dark:bg-[#0f1b38] rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-[#1e3264] group hover:border-blue-200 dark:hover:border-blue-500/40 transition-colors">
                         <p className="text-[10px] font-bold tracking-widest text-slate-400 uppercase">M. Equip.</p>
-                        <p className="text-lg font-black text-blue-600 mt-1 font-headline">+3 pts</p>
+                        <p className="text-lg font-black text-blue-600 dark:text-blue-400 mt-1 font-headline">+3 pts</p>
                     </div>
-                    <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 group hover:border-cyan-200 transition-colors">
+                    <div className="bg-white dark:bg-[#0f1b38] rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-[#1e3264] group hover:border-cyan-200 dark:hover:border-cyan-500/40 transition-colors">
                         <p className="text-[10px] font-bold tracking-widest text-slate-400 uppercase">M. Escada</p>
-                        <p className="text-lg font-black text-cyan-600 mt-1 font-headline">+10 pts</p>
+                        <p className="text-lg font-black text-cyan-600 dark:text-cyan-400 mt-1 font-headline">+10 pts</p>
                     </div>
-                    <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 group hover:border-rose-200 transition-colors">
+                    <div className="bg-white dark:bg-[#0f1b38] rounded-2xl p-4 shadow-sm border border-slate-100 dark:border-[#1e3264] group hover:border-rose-200 dark:hover:border-rose-500/40 transition-colors">
                         <p className="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Penalidades</p>
-                        <p className="text-lg font-black text-rose-600 mt-1 font-headline">-1.4/min</p>
+                        <p className="text-lg font-black text-rose-600 dark:text-rose-400 mt-1 font-headline">-1.4/min</p>
                         <p className="text-[10px] font-bold text-rose-400">-500/falta</p>
                     </div>
                 </div>
 
                 {/* Tabela de Posições (Lista Secundária) */}
-                <div className="bg-white rounded-3xl p-6 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 flex-1 min-h-[400px]">
+                <div className="bg-white dark:bg-[#0f1b38] rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-[#1e3264] flex-1 min-h-[400px]">
                     <div className="flex justify-between items-center mb-6">
-                        <h3 className="text-xl font-black text-slate-800 font-headline">Placar Geral</h3>
-                        <div className="text-xs font-bold text-slate-400 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-100 uppercase tracking-wider">
+                        <h3 className="text-xl font-black text-slate-800 dark:text-slate-100 font-headline">Placar Geral</h3>
+                        <div className="text-xs font-bold text-slate-400 bg-slate-50 dark:bg-[#132247] px-3 py-1.5 rounded-full border border-slate-100 dark:border-[#1e3264] uppercase tracking-wider">
                             {ranking.length} Avaliados
                         </div>
                     </div>
@@ -489,10 +488,10 @@ export default function RankingPage() {
                                 key={leader.id}
                                 onClick={() => setSelectedCollab(leader)}
                                 className={cn(
-                                    "flex items-center justify-between p-3.5 rounded-2xl transition-all duration-300 border bg-white group hover:shadow-md hover:-translate-y-0.5 cursor-pointer",
+                                    "flex items-center justify-between p-3.5 rounded-2xl transition-all duration-300 border bg-white dark:bg-[#132247] group hover:shadow-md hover:-translate-y-0.5 cursor-pointer",
                                     leader.rank <= 3 
-                                        ? "border-amber-200/50 hover:border-amber-300 bg-amber-50/10" 
-                                        : "border-slate-100 hover:border-indigo-200"
+                                        ? "border-amber-200/50 dark:border-amber-500/30 hover:border-amber-300 bg-amber-50/10 dark:bg-amber-500/5" 
+                                        : "border-slate-100 dark:border-[#1e3264] hover:border-indigo-200 dark:hover:border-indigo-500/40"
                                 )}
                             >
                                 <div className="flex items-center gap-4">
@@ -502,23 +501,23 @@ export default function RankingPage() {
                                             leader.rank === 1 ? "bg-gradient-to-br from-amber-300 to-amber-500 text-white border-amber-600 shadow-amber-500/30"
                                             : leader.rank === 2 ? "bg-gradient-to-br from-slate-200 to-slate-400 text-white border-slate-500 shadow-slate-400/30"
                                             : leader.rank === 3 ? "bg-gradient-to-br from-amber-600 to-amber-800 text-white border-amber-900 shadow-amber-800/30"
-                                            : "bg-slate-50 text-slate-600 border-slate-200"
+                                            : "bg-slate-50 dark:bg-[#0f1b38] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#1e3264]"
                                         )}
                                     >   
                                         #{leader.rank}
                                     </div>
                                     
                                     <div className="relative">
-                                        <img src={leader.avatar} alt={leader.name} className="w-10 h-10 rounded-full object-cover shadow-sm bg-slate-100 shrink-0" />
+                                        <img src={leader.avatar} alt={leader.name} className="w-10 h-10 rounded-full object-cover shadow-sm bg-slate-100 dark:bg-[#0b142b] shrink-0" />
                                         {leader.rank <= 3 && (
-                                            <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-white rounded-full flex items-center justify-center p-0.5 py-1">
+                                            <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-white dark:bg-[#0f1b38] rounded-full flex items-center justify-center p-0.5 py-1">
                                                 <Star className={cn("w-3 h-3 fill-current", leader.rank === 1 ? "text-amber-500" : leader.rank === 2 ? "text-slate-400" : "text-amber-700")} />
                                             </div>
                                         )}
                                     </div>
 
                                     <div className="min-w-0">
-                                        <p className="text-sm font-bold text-slate-800 truncate leading-snug group-hover:text-indigo-900 transition-colors">
+                                        <p className="text-sm font-bold text-slate-800 dark:text-slate-100 truncate leading-snug group-hover:text-indigo-700 dark:group-hover:text-indigo-300 transition-colors">
                                             {leader.name}
                                         </p>
                                         <p className="text-[10px] text-slate-400 uppercase tracking-widest truncate font-semibold">
@@ -530,17 +529,17 @@ export default function RankingPage() {
                                 <div className="flex items-center gap-6 shrink-0 text-right pr-2">
                                     <div className="hidden sm:block text-left mr-2">
                                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">Eficiência</p>
-                                        <div className="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                        <div className="w-16 h-1.5 bg-slate-100 dark:bg-[#0b142b] rounded-full overflow-hidden">
                                             <div className="h-full bg-indigo-500 rounded-full" style={{ width: `${Math.min(leader.efficiency, 100)}%` }}></div>
                                         </div>
                                     </div>
                                     
                                     <div className="flex flex-col items-end">
-                                        <p className="text-lg font-black text-slate-800 font-headline leading-none tabular-nums">
+                                        <p className="text-lg font-black text-slate-800 dark:text-slate-100 font-headline leading-none tabular-nums">
                                             <AnimatedCounter value={leader.score} /> <span className="text-[10px] font-bold text-slate-400 ml-0.5">PTS</span>
                                         </p>
                                         <p className={cn("text-[9px] font-bold uppercase tracking-widest mt-1 flex items-center gap-1", 
-                                            leader.trend.includes("+") ? "text-emerald-500" : "text-rose-500"
+                                            leader.trend.includes("+") ? "text-emerald-500 dark:text-emerald-400" : "text-rose-500 dark:text-rose-400"
                                         )}>
                                             {leader.trend.includes("+") ? <TrendingUp className="w-2.5 h-2.5" /> : <TrendingDown className="w-2.5 h-2.5" />}
                                             {leader.trend}
@@ -564,7 +563,7 @@ export default function RankingPage() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="fixed inset-0 z-[99999] flex items-center justify-center p-4 sm:p-6 bg-slate-900/60 backdrop-blur-sm overflow-y-auto"
+                  className="fixed inset-0 z-[99999] flex items-center justify-center p-4 sm:p-6 bg-slate-950/70 backdrop-blur-sm overflow-y-auto"
                   onClick={() => setSelectedCollab(null)}
               >
                   <motion.div 
@@ -572,27 +571,27 @@ export default function RankingPage() {
                       animate={{ scale: 1, opacity: 1, y: 0 }}
                       exit={{ scale: 0.95, opacity: 0, y: 20 }}
                       onClick={(e) => e.stopPropagation()}
-                      className="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-xl w-full overflow-hidden flex flex-col max-h-[90vh] my-auto"
+                      className="bg-white dark:bg-[#0f1b38] rounded-3xl shadow-2xl border border-slate-100 dark:border-[#1e3264] max-w-xl w-full overflow-hidden flex flex-col max-h-[90vh] my-auto"
                   >
                     {/* Modal Header */}
-                    <div className="p-8 bg-slate-50 border-b border-slate-100 relative">
-                        <button onClick={() => setSelectedCollab(null)} className="absolute top-6 right-6 w-8 h-8 bg-white hover:bg-slate-200 rounded-full flex items-center justify-center transition-colors shadow-sm text-slate-500">
+                    <div className="p-8 bg-slate-50 dark:bg-[#0c1732] border-b border-slate-100 dark:border-[#1c2e5e] relative">
+                        <button onClick={() => setSelectedCollab(null)} className="absolute top-6 right-6 w-8 h-8 bg-white dark:bg-[#162752] hover:bg-slate-200 dark:hover:bg-[#1e3369] rounded-full flex items-center justify-center transition-colors shadow-sm text-slate-500 dark:text-slate-300 cursor-pointer">
                             <XCircle className="w-5 h-5" />
                         </button>
                         
                         <div className="flex items-center gap-5">
                             <div className="relative">
-                                <img src={selectedCollab.avatar} alt={selectedCollab.name} className="w-16 h-16 rounded-full object-cover shadow-md border-2 border-white ring-4 ring-slate-100" />
-                                <div className="absolute -bottom-2 -right-2 bg-indigo-600 border-2 border-white px-2 py-0.5 rounded-full text-white font-black text-xs shadow-sm">
+                                <img src={selectedCollab.avatar} alt={selectedCollab.name} className="w-16 h-16 rounded-full object-cover shadow-md border-2 border-white dark:border-[#243b73] ring-4 ring-slate-100 dark:ring-[#162752]" />
+                                <div className="absolute -bottom-2 -right-2 bg-indigo-600 border-2 border-white dark:border-[#0c1732] px-2 py-0.5 rounded-full text-white font-black text-xs shadow-sm">
                                     #{selectedCollab.rank}
                                 </div>
                             </div>
                             <div>
-                                <h3 className="text-2xl font-black font-headline text-slate-800 tracking-tight leading-none mb-1">
+                                <h3 className="text-2xl font-black font-headline text-slate-800 dark:text-slate-100 tracking-tight leading-none mb-1">
                                     {selectedCollab.name}
                                 </h3>
                                 <div className="flex items-center gap-2">
-                                    <span className="text-[10px] uppercase font-bold tracking-widest text-indigo-500 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100">
+                                    <span className="text-[10px] uppercase font-bold tracking-widest text-indigo-500 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/15 px-2 py-0.5 rounded-md border border-indigo-100 dark:border-indigo-500/30">
                                         {selectedCollab.level}
                                     </span>
                                     <span className="text-xs font-semibold text-slate-400">• Eficiência {selectedCollab.efficiency}%</span>
@@ -620,77 +619,77 @@ export default function RankingPage() {
                             
                             {/* Bloco Positivo */}
                             <div className="flex flex-col gap-4">
-                                <h4 className="flex items-center gap-2 text-sm font-black text-slate-800 border-b border-slate-100 pb-2">
+                                <h4 className="flex items-center gap-2 text-sm font-black text-slate-800 dark:text-slate-100 border-b border-slate-100 dark:border-[#1c2e5e] pb-2">
                                     <TrendingUp className="w-4 h-4 text-emerald-500" /> Rendimentos Base
                                 </h4>
                                 
-                                <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 flex flex-col gap-3">
+                                <div className="bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-100 dark:border-emerald-500/25 rounded-2xl p-4 flex flex-col gap-3">
                                     <div className="flex justify-between items-end">
                                         <div>
-                                            <p className="text-[10px] font-bold text-emerald-600/70 uppercase tracking-widest mb-0.5">Equip. Limpos (+3pts)</p>
-                                            <p className="text-2xl font-black text-emerald-600 leading-none">{selectedCollab.metrics.prodData.limpos}</p>
+                                            <p className="text-[10px] font-bold text-emerald-600/80 dark:text-emerald-400/80 uppercase tracking-widest mb-0.5">Equip. Limpos (+3pts)</p>
+                                            <p className="text-2xl font-black text-emerald-600 dark:text-emerald-300 leading-none">{selectedCollab.metrics.prodData.limpos}</p>
                                         </div>
-                                        <p className="text-sm font-bold text-emerald-500 bg-emerald-100/50 px-2 rounded">
+                                        <p className="text-sm font-bold text-emerald-600 dark:text-emerald-300 bg-emerald-100/50 dark:bg-emerald-500/20 px-2 rounded">
                                             +{selectedCollab.metrics.prodData.limpos * 3} pts
                                         </p>
                                     </div>
-                                    <div className="w-full h-px bg-emerald-200/50"></div>
+                                    <div className="w-full h-px bg-emerald-200/50 dark:bg-emerald-500/20"></div>
                                     <div className="flex justify-between items-end">
                                         <div>
-                                            <p className="text-[10px] font-bold text-emerald-600/70 uppercase tracking-widest mb-0.5">Equip. Testados (+1pt)</p>
-                                            <p className="text-2xl font-black text-emerald-600 leading-none">{selectedCollab.metrics.prodData.testados}</p>
+                                            <p className="text-[10px] font-bold text-emerald-600/80 dark:text-emerald-400/80 uppercase tracking-widest mb-0.5">Equip. Testados (+1pt)</p>
+                                            <p className="text-2xl font-black text-emerald-600 dark:text-emerald-300 leading-none">{selectedCollab.metrics.prodData.testados}</p>
                                         </div>
-                                        <p className="text-sm font-bold text-emerald-500 bg-emerald-100/50 px-2 rounded">
+                                        <p className="text-sm font-bold text-emerald-600 dark:text-emerald-300 bg-emerald-100/50 dark:bg-emerald-500/20 px-2 rounded">
                                             +{selectedCollab.metrics.prodData.testados * 1} pts
                                         </p>
                                     </div>
-                                    <div className="w-full h-px bg-emerald-200/50"></div>
+                                    <div className="w-full h-px bg-emerald-200/50 dark:bg-emerald-500/20"></div>
                                     <div className="flex justify-between items-end">
                                         <div>
-                                            <p className="text-[10px] font-bold text-emerald-600/70 uppercase tracking-widest mb-0.5">Manut. Equip. (+3pts)</p>
-                                            <p className="text-2xl font-black text-emerald-600 leading-none">{selectedCollab.metrics.prodData.manutEquip}</p>
+                                            <p className="text-[10px] font-bold text-emerald-600/80 dark:text-emerald-400/80 uppercase tracking-widest mb-0.5">Manut. Equip. (+3pts)</p>
+                                            <p className="text-2xl font-black text-emerald-600 dark:text-emerald-300 leading-none">{selectedCollab.metrics.prodData.manutEquip}</p>
                                         </div>
-                                        <p className="text-sm font-bold text-emerald-500 bg-emerald-100/50 px-2 rounded">
+                                        <p className="text-sm font-bold text-emerald-600 dark:text-emerald-300 bg-emerald-100/50 dark:bg-emerald-500/20 px-2 rounded">
                                             +{selectedCollab.metrics.prodData.manutEquip * 3} pts
                                         </p>
                                     </div>
-                                    <div className="w-full h-px bg-emerald-200/50"></div>
+                                    <div className="w-full h-px bg-emerald-200/50 dark:bg-emerald-500/20"></div>
                                     <div className="flex justify-between items-end">
                                         <div>
-                                            <p className="text-[10px] font-bold text-emerald-600/70 uppercase tracking-widest mb-0.5">Manut. Escada (+10pts)</p>
-                                            <p className="text-2xl font-black text-emerald-600 leading-none">{selectedCollab.metrics.prodData.manutEscada}</p>
+                                            <p className="text-[10px] font-bold text-emerald-600/80 dark:text-emerald-400/80 uppercase tracking-widest mb-0.5">Manut. Escada (+10pts)</p>
+                                            <p className="text-2xl font-black text-emerald-600 dark:text-emerald-300 leading-none">{selectedCollab.metrics.prodData.manutEscada}</p>
                                         </div>
-                                        <p className="text-sm font-bold text-emerald-500 bg-emerald-100/50 px-2 rounded">
+                                        <p className="text-sm font-bold text-emerald-600 dark:text-emerald-300 bg-emerald-100/50 dark:bg-emerald-500/20 px-2 rounded">
                                             +{selectedCollab.metrics.prodData.manutEscada * 10} pts
                                         </p>
                                     </div>
-                                    <div className="w-full h-px bg-emerald-200/50"></div>
+                                    <div className="w-full h-px bg-emerald-200/50 dark:bg-emerald-500/20"></div>
                                     <div className="flex justify-between items-end">
                                         <div>
-                                            <p className="text-[10px] font-bold text-emerald-600/70 uppercase tracking-widest mb-0.5">Fontes Aprovadas (+0.5pt)</p>
-                                            <p className="text-2xl font-black text-emerald-600 leading-none">{selectedCollab.metrics.prodData.fontesAprovadas || 0}</p>
+                                            <p className="text-[10px] font-bold text-emerald-600/80 dark:text-emerald-400/80 uppercase tracking-widest mb-0.5">Fontes Aprovadas (+0.5pt)</p>
+                                            <p className="text-2xl font-black text-emerald-600 dark:text-emerald-300 leading-none">{selectedCollab.metrics.prodData.fontesAprovadas || 0}</p>
                                         </div>
-                                        <p className="text-sm font-bold text-emerald-500 bg-emerald-100/50 px-2 rounded">
+                                        <p className="text-sm font-bold text-emerald-600 dark:text-emerald-300 bg-emerald-100/50 dark:bg-emerald-500/20 px-2 rounded">
                                             +{((selectedCollab.metrics.prodData.fontesAprovadas || 0) * 0.5).toFixed(1)} pts
                                         </p>
                                     </div>
-                                    <div className="w-full h-px bg-emerald-200/50"></div>
+                                    <div className="w-full h-px bg-emerald-200/50 dark:bg-emerald-500/20"></div>
                                     <div className="flex justify-between items-end">
                                         <div>
-                                            <p className="text-[10px] font-bold text-emerald-600/70 uppercase tracking-widest mb-0.5">Fontes Descarte (Info)</p>
-                                            <p className="text-2xl font-black text-emerald-600 leading-none">{selectedCollab.metrics.prodData.fontesDescarte || 0}</p>
+                                            <p className="text-[10px] font-bold text-emerald-600/80 dark:text-emerald-400/80 uppercase tracking-widest mb-0.5">Fontes Descarte (Info)</p>
+                                            <p className="text-2xl font-black text-emerald-600 dark:text-emerald-300 leading-none">{selectedCollab.metrics.prodData.fontesDescarte || 0}</p>
                                         </div>
-                                        <p className="text-sm font-bold text-slate-400 bg-slate-100 px-2 rounded">
+                                        <p className="text-sm font-bold text-slate-400 bg-slate-100 dark:bg-[#132247] px-2 rounded">
                                             +0 pts
                                          </p>
                                     </div>
-                                    <div className="w-full h-px bg-emerald-200/50"></div>
+                                    <div className="w-full h-px bg-emerald-200/50 dark:bg-emerald-500/20"></div>
                                     <div className="flex justify-between items-end">
                                         <div>
-                                            <p className="text-[10px] font-bold text-emerald-600/70 uppercase tracking-widest mb-0.5">Atividades Extras (+PTS)</p>
-                                            <p className="text-2xl font-black text-emerald-600 leading-none">{(selectedCollab.metrics.prodData.extraActivitiesScore || 0) > 0 ? "Realizadas" : "Nenhuma"}</p>
+                                            <p className="text-[10px] font-bold text-emerald-600/80 dark:text-emerald-400/80 uppercase tracking-widest mb-0.5">Atividades Extras (+PTS)</p>
+                                            <p className="text-2xl font-black text-emerald-600 dark:text-emerald-300 leading-none">{(selectedCollab.metrics.prodData.extraActivitiesScore || 0) > 0 ? "Realizadas" : "Nenhuma"}</p>
                                         </div>
-                                        <p className="text-sm font-bold text-emerald-500 bg-emerald-100/50 px-2 rounded">
+                                        <p className="text-sm font-bold text-emerald-600 dark:text-emerald-300 bg-emerald-100/50 dark:bg-emerald-500/20 px-2 rounded">
                                             +{selectedCollab.metrics.prodData.extraActivitiesScore || 0} pts
                                         </p>
                                     </div>
@@ -699,27 +698,27 @@ export default function RankingPage() {
 
                             {/* Bloco Negativo (Penalidades) */}
                             <div className="flex flex-col gap-4">
-                                <h4 className="flex items-center gap-2 text-sm font-black text-slate-800 border-b border-slate-100 pb-2">
+                                <h4 className="flex items-center gap-2 text-sm font-black text-slate-800 dark:text-slate-100 border-b border-slate-100 dark:border-[#1c2e5e] pb-2">
                                     <TrendingDown className="w-4 h-4 text-rose-500" /> Ocorrências & Descontos
                                 </h4>
                                 
-                                <div className="bg-rose-50 border border-rose-100 rounded-2xl p-4 flex flex-col gap-3 h-full">
+                                <div className="bg-rose-50 dark:bg-rose-500/10 border border-rose-100 dark:border-rose-500/25 rounded-2xl p-4 flex flex-col gap-3 h-full">
                                     <div className="flex justify-between items-end">
                                         <div>
-                                            <p className="text-[10px] font-bold text-rose-600/70 uppercase tracking-widest mb-0.5">Faltas Injustificadas (-500pts)</p>
-                                            <p className="text-2xl font-black text-rose-600 leading-none">{selectedCollab.metrics.delayData.faltas}</p>
+                                            <p className="text-[10px] font-bold text-rose-600/80 dark:text-rose-400/80 uppercase tracking-widest mb-0.5">Faltas Injustificadas (-500pts)</p>
+                                            <p className="text-2xl font-black text-rose-600 dark:text-rose-300 leading-none">{selectedCollab.metrics.delayData.faltas}</p>
                                         </div>
-                                        <p className="text-sm font-bold text-rose-500 bg-rose-100/50 px-2 rounded">
+                                        <p className="text-sm font-bold text-rose-500 dark:text-rose-300 bg-rose-100/50 dark:bg-rose-500/20 px-2 rounded">
                                             -{selectedCollab.metrics.delayData.faltas * 500} pts
                                         </p>
                                     </div>
-                                    <div className="w-full h-px bg-rose-200/50"></div>
+                                    <div className="w-full h-px bg-rose-200/50 dark:bg-rose-500/20"></div>
                                     <div className="flex justify-between items-end">
                                         <div>
-                                            <p className="text-[10px] font-bold text-rose-600/70 uppercase tracking-widest mb-0.5">Atraso Total (-1.383pts/min)</p>
-                                            <p className="text-xl font-black text-rose-600 leading-none mt-1">{formatMinutes(selectedCollab.metrics.delayData.totalDelay)}</p>
+                                            <p className="text-[10px] font-bold text-rose-600/80 dark:text-rose-400/80 uppercase tracking-widest mb-0.5">Atraso Total (-1.383pts/min)</p>
+                                            <p className="text-xl font-black text-rose-600 dark:text-rose-300 leading-none mt-1">{formatMinutes(selectedCollab.metrics.delayData.totalDelay)}</p>
                                         </div>
-                                        <p className="text-sm font-bold text-rose-500 bg-rose-100/50 px-2 rounded">
+                                        <p className="text-sm font-bold text-rose-500 dark:text-rose-300 bg-rose-100/50 dark:bg-rose-500/20 px-2 rounded">
                                             -{Math.round(selectedCollab.metrics.delayData.totalDelay * 1.383)} pts
                                         </p>
                                     </div>

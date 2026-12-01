@@ -57,7 +57,7 @@ interface DataContextType {
   productionEntries: ProductionEntry[];
   setProductionEntries: (data: ProductionEntry[] | ((prev: ProductionEntry[]) => ProductionEntry[])) => void;
   addProductionEntry: (entry: ProductionEntry) => Promise<boolean>;
-  deleteProductionEntry: (id: string) => void;
+  deleteProductionEntry: (id: string) => Promise<boolean>;
   updateProductionEntry: (id: string, data: Partial<ProductionEntry>) => void;
   
   entradasSetorData: EntradaSetorRecord[];
@@ -151,8 +151,50 @@ export function DataProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const deleteProductionEntry = (id: string) => {
-    setProductionEntries(prev => prev.filter(e => e.id !== id));
+  const deleteProductionEntry = async (id: string): Promise<boolean> => {
+    try {
+      // 1. Atualização imediata no estado local para feedback instantâneo na UI
+      setProductionEntries(prev => prev.filter(e => e.id !== id));
+
+      // 2. Busca o estado mais recente no Supabase app_store
+      const { data } = await supabase
+        .from('app_store')
+        .select('value')
+        .eq('key', 'db_production_entries')
+        .maybeSingle();
+
+      let remoteEntries: ProductionEntry[] = [];
+      if (data && data.value) {
+        remoteEntries = typeof data.value === 'string' ? JSON.parse(data.value) : data.value;
+      }
+
+      // 3. Remove o registro tanto da lista remota quanto local
+      const updatedRemote = (Array.isArray(remoteEntries) ? remoteEntries : []).filter(e => e.id !== id);
+
+      // 4. Salva a lista filtrada definitivamente no Supabase
+      const { error: saveErr } = await supabase
+        .from('app_store')
+        .upsert({ key: 'db_production_entries', value: updatedRemote });
+
+      if (saveErr) {
+        console.error("[deleteProductionEntry] Erro ao deletar no Supabase:", saveErr);
+      }
+
+      // 5. Atualiza o snapshot de controle e localStorage com a versão limpa
+      const updatedJson = JSON.stringify(updatedRemote);
+      initialValuesRef.current['db_production_entries'] = updatedJson;
+      try {
+        localStorage.setItem('db_production_entries', updatedJson);
+      } catch (_) {}
+
+      // 6. Confirma o estado local limpo
+      setProductionEntries(prev => prev.filter(e => e.id !== id));
+      return true;
+    } catch (err) {
+      console.error("[deleteProductionEntry] Exceção ao excluir:", err);
+      setProductionEntries(prev => prev.filter(e => e.id !== id));
+      return false;
+    }
   };
 
   const updateProductionEntry = (id: string, data: Partial<ProductionEntry>) => {
@@ -580,21 +622,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
           : data.value;
 
         if (Array.isArray(parsed)) {
-          setProductionEntries(prev => {
-            const map = new Map<string, ProductionEntry>();
-            (Array.isArray(prev) ? prev : []).forEach(e => map.set(e.id, e));
-            parsed.forEach(e => map.set(e.id, e));
-            const merged = Array.from(map.values()).sort((a, b) => 
-              new Date(b.created_at || b.date).getTime() - new Date(a.created_at || a.date).getTime()
-            );
-            const strMerged = JSON.stringify(merged);
-            const strPrev = JSON.stringify(prev);
-            if (strMerged === strPrev) return prev;
+          const strParsed = JSON.stringify(parsed);
+          if (strParsed !== initialValuesRef.current["db_production_entries"]) {
+            initialValuesRef.current["db_production_entries"] = strParsed;
             try {
-              localStorage.setItem("db_production_entries", JSON.stringify(merged));
+              localStorage.setItem("db_production_entries", strParsed);
             } catch (_) {}
-            return merged;
-          });
+            setProductionEntries(parsed);
+          }
         }
       } catch (err) {
         console.warn("[Production Sync] Erro no polling de produções:", err);

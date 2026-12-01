@@ -72,7 +72,11 @@ function RoleGuard({ children }: { children: React.ReactNode }) {
 function AuthenticatedLayout() {
   const { currentUser } = useData();
   const location = useLocation();
-  const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 1024);
+  const [sidebarOpen, setSidebarOpen] = useState(() => {
+    if (window.innerWidth < 1024) return false;
+    const saved = localStorage.getItem("sidebar_open");
+    return saved !== null ? saved === "true" : true;
+  });
 
   React.useEffect(() => {
     // Iniciar dark mode a partir do localStorage
@@ -81,11 +85,19 @@ function AuthenticatedLayout() {
     }
   }, []);
 
-  // Close sidebar on resize to mobile
+  // Adjust sidebar on viewport breakpoint changes
   React.useEffect(() => {
+    let prevIsDesktop = window.innerWidth >= 1024;
     const handleResize = () => {
-      if (window.innerWidth < 1024) {
-        setSidebarOpen(false);
+      const isDesktop = window.innerWidth >= 1024;
+      if (isDesktop !== prevIsDesktop) {
+        prevIsDesktop = isDesktop;
+        if (!isDesktop) {
+          setSidebarOpen(false);
+        } else {
+          const saved = localStorage.getItem("sidebar_open");
+          setSidebarOpen(saved !== null ? saved === "true" : true);
+        }
       }
     };
     window.addEventListener("resize", handleResize);
@@ -114,19 +126,24 @@ function AuthenticatedLayout() {
     return "/import";
   };
 
-  const toggleSidebar = () => setSidebarOpen(prev => !prev);
+  const toggleSidebar = () => {
+    setSidebarOpen(prev => {
+      const next = !prev;
+      if (window.innerWidth >= 1024) {
+        localStorage.setItem("sidebar_open", String(next));
+      }
+      return next;
+    });
+  };
 
   return (
     <div className="min-h-screen bg-surface flex">
       <Sidebar isOpen={sidebarOpen} onToggle={toggleSidebar} />
 
-      {/* Dynamic spacer for desktop sidebar */}
-      <div className="main-spacer" data-sidebar={sidebarOpen ? "open" : "closed"} />
-
       <main className="flex-1 min-h-screen flex flex-col min-w-0">
         <TopBar title={getModuleTitle(location.pathname)} onMenuToggle={toggleSidebar} sidebarOpen={sidebarOpen} />
 
-        <div className="flex-1 mt-20 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+        <div className="flex-1 p-4 sm:p-6 lg:p-8 min-w-0">
           <ErrorBoundary>
             <AnimatePresence mode="wait">
               <motion.div
@@ -135,6 +152,7 @@ function AuthenticatedLayout() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.2, ease: "easeOut" }}
+                className="min-w-0"
               >
                 <RoleGuard>
                   <Routes location={location}>

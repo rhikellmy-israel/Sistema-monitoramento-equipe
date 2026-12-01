@@ -238,25 +238,25 @@ export default function ComunicadosPage() {
   const getTipoBadge = (tipo: AnnouncementType) => {
     switch (tipo) {
       case "ranking":
-        return { label: "Ranking", bg: "bg-amber-500/10 text-amber-600 border-amber-500/20", icon: Trophy };
+        return { label: "Ranking", bg: "bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-500/20", icon: Trophy };
       case "importante":
-        return { label: "Importante", bg: "bg-rose-500/10 text-rose-600 border-rose-500/20", icon: AlertTriangle };
+        return { label: "Importante", bg: "bg-rose-500/10 text-rose-600 dark:text-rose-300 border-rose-500/20", icon: AlertTriangle };
       default:
-        return { label: "Informativo", bg: "bg-indigo-500/10 text-indigo-600 border-indigo-500/20", icon: Megaphone };
+        return { label: "Informativo", bg: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border-indigo-500/20", icon: Megaphone };
     }
   };
 
   const getStatusBadge = (status: AnnouncementStatus) => {
     switch (status) {
       case "ativo":
-        return { label: "Ativo", bg: "bg-emerald-50 text-emerald-700 border-emerald-200" };
+        return { label: "Ativo", bg: "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30" };
       case "agendado":
-        return { label: "Agendado", bg: "bg-indigo-50 text-indigo-700 border-indigo-200" };
+        return { label: "Agendado", bg: "bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-500/30" };
       case "rascunho":
-        return { label: "Rascunho", bg: "bg-amber-50 text-amber-700 border-amber-200" };
+        return { label: "Rascunho", bg: "bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30" };
       case "arquivado":
       default:
-        return { label: "Arquivado", bg: "bg-slate-100 text-slate-600 border-slate-200" };
+        return { label: "Arquivado", bg: "bg-slate-100 dark:bg-[#162752] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-[#1e3264]" };
     }
   };
 
@@ -284,7 +284,7 @@ export default function ComunicadosPage() {
             <h1 className="text-3xl font-extrabold text-primary font-headline tracking-tight">
               {isAdmin ? "Gerenciamento de Comunicados" : "Mural de Comunicados"}
             </h1>
-            <p className="text-slate-500 text-sm font-medium mt-1">
+            <p className="text-slate-500 dark:text-slate-400 text-sm font-medium mt-1">
               {isAdmin
                 ? "Crie, segmente e acompanhe a entrega de mensagens corporativas."
                 : "Avisos, destaques de produtividade e comunicados do setor."}
@@ -305,7 +305,7 @@ export default function ComunicadosPage() {
 
       {/* FILTER & SEARCH BAR (Visible when there are announcements or search active) */}
       {(hasAnnouncements || searchTerm || statusFilter !== "todos" || audienceFilter !== "todos") && (
-        <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row items-center gap-4">
+        <div className="bg-white dark:bg-[#0f1b38] p-5 rounded-2xl shadow-sm border border-slate-100 dark:border-[#1e3264] flex flex-col md:flex-row items-center gap-4">
           <div className="relative flex-1 w-full">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
             <input
@@ -313,7 +313,7 @@ export default function ComunicadosPage() {
               value={searchTerm}
               onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1); }}
               placeholder="Buscar comunicados..."
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-11 pr-4 py-2.5 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400"
+              className="w-full bg-slate-50 dark:bg-[#0b142b] border border-slate-200 dark:border-[#1e3264] rounded-xl pl-11 pr-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400"
             />
           </div>
 
@@ -322,23 +322,23 @@ export default function ComunicadosPage() {
               <select
                 value={statusFilter}
                 onChange={(e) => { setStatusFilter(e.target.value); setCurrentPage(1); }}
-                className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-700 focus:outline-none focus:border-indigo-400 cursor-pointer"
+                className="bg-slate-50 dark:bg-[#0b142b] border border-slate-200 dark:border-[#1e3264] rounded-xl px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-100 focus:outline-none focus:border-indigo-400 cursor-pointer"
               >
-                <option value="todos">Status: Todos</option>
-                <option value="ativo">Status: Ativos</option>
-                <option value="agendado">Status: Agendados</option>
-                <option value="rascunho">Status: Rascunhos</option>
-                <option value="arquivado">Status: Arquivados</option>
+                <option value="todos" className="dark:bg-[#0f1b38]">Status: Todos</option>
+                <option value="ativo" className="dark:bg-[#0f1b38]">Status: Ativos</option>
+                <option value="agendado" className="dark:bg-[#0f1b38]">Status: Agendados</option>
+                <option value="rascunho" className="dark:bg-[#0f1b38]">Status: Rascunhos</option>
+                <option value="arquivado" className="dark:bg-[#0f1b38]">Status: Arquivados</option>
               </select>
 
               <select
                 value={audienceFilter}
                 onChange={(e) => { setAudienceFilter(e.target.value); setCurrentPage(1); }}
-                className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-700 focus:outline-none focus:border-indigo-400 cursor-pointer"
+                className="bg-slate-50 dark:bg-[#0b142b] border border-slate-200 dark:border-[#1e3264] rounded-xl px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-100 focus:outline-none focus:border-indigo-400 cursor-pointer"
               >
-                <option value="todos">Público: Todos</option>
-                <option value="estagiario_teste">Público: Estagiários</option>
-                <option value="gerente">Público: Gerência</option>
+                <option value="todos" className="dark:bg-[#0f1b38]">Público: Todos</option>
+                <option value="estagiario_teste" className="dark:bg-[#0f1b38]">Público: Estagiários</option>
+                <option value="gerente" className="dark:bg-[#0f1b38]">Público: Gerência</option>
               </select>
             </div>
           )}
@@ -346,7 +346,7 @@ export default function ComunicadosPage() {
           {(searchTerm || statusFilter !== "todos" || audienceFilter !== "todos") && (
             <button
               onClick={() => { setSearchTerm(""); setStatusFilter("todos"); setAudienceFilter("todos"); }}
-              className="text-xs font-bold uppercase tracking-wider text-slate-500 hover:text-indigo-600 px-3 py-2 transition-colors cursor-pointer"
+              className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 px-3 py-2 transition-colors cursor-pointer"
             >
               Limpar
             </button>
@@ -357,16 +357,16 @@ export default function ComunicadosPage() {
       {/* FEED DE COMUNICADOS OU TELA CENTRALIZADA VAZIA */}
       {!hasAnnouncements ? (
         /* SEÇÃO 1: TELA INICIAL CENTRALIZADA QUANDO NÃO HOUVER COMUNICADOS */
-        <div className="min-h-[460px] bg-white rounded-3xl shadow-sm border border-slate-100 p-12 flex flex-col items-center justify-center text-center">
-          <div className="w-24 h-24 rounded-3xl bg-indigo-50 flex items-center justify-center mb-6 shadow-sm border border-indigo-100/70">
-            <Megaphone className="w-12 h-12 text-indigo-600" />
+        <div className="min-h-[460px] bg-white dark:bg-[#0f1b38] rounded-3xl shadow-sm border border-slate-100 dark:border-[#1e3264] p-12 flex flex-col items-center justify-center text-center">
+          <div className="w-24 h-24 rounded-3xl bg-indigo-50 dark:bg-indigo-500/15 flex items-center justify-center mb-6 shadow-sm border border-indigo-100/70 dark:border-indigo-500/30">
+            <Megaphone className="w-12 h-12 text-indigo-600 dark:text-indigo-400" />
           </div>
 
-          <h2 className="text-2xl font-black font-headline text-slate-800 tracking-tight mb-2">
+          <h2 className="text-2xl font-black font-headline text-slate-800 dark:text-slate-100 tracking-tight mb-2">
             Nenhum comunicado disponível no momento
           </h2>
 
-          <p className="text-slate-500 text-sm max-w-md leading-relaxed mb-8">
+          <p className="text-slate-500 dark:text-slate-400 text-sm max-w-md leading-relaxed mb-8">
             {isAdmin
               ? "Crie comunicados informativos, avisos de alta prioridade ou destaque o líder atual do ranking de produtividade."
               : "Você está em dia com todos os comunicados corporativos e de ranking da equipe."}
@@ -383,10 +383,10 @@ export default function ComunicadosPage() {
         </div>
       ) : (
         /* FEED COM OS COMUNICADOS CADASTRADOS */
-        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-          <div className="p-6 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
+        <div className="bg-white dark:bg-[#0f1b38] rounded-3xl shadow-sm border border-slate-100 dark:border-[#1e3264] overflow-hidden">
+          <div className="p-6 border-b border-slate-100 dark:border-[#1c2e5e] bg-slate-50/50 dark:bg-[#0c1732] flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <h2 className="text-lg font-bold font-headline text-slate-800">
+              <h2 className="text-lg font-bold font-headline text-slate-800 dark:text-slate-100">
                 {isAdmin ? "Comunicados Recentes" : "Comunicados Disponíveis"}
               </h2>
             </div>
@@ -395,7 +395,7 @@ export default function ComunicadosPage() {
             </span>
           </div>
 
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-slate-100 dark:divide-[#1c2e5e]">
             {visibleAnnouncements.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE).map((ann, idx) => {
               const tipoInfo = getTipoBadge(ann.tipo);
               const statusInfo = getStatusBadge(ann.status);
@@ -412,9 +412,9 @@ export default function ComunicadosPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: idx * 0.03 }}
                   className={cn(
-                    "p-6 hover:bg-slate-50/70 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-6",
-                    !isRead && !isAdmin && "bg-indigo-50/20",
-                    isRanking && "border-l-4 border-l-amber-400 bg-amber-50/10"
+                    "p-6 hover:bg-slate-50/70 dark:hover:bg-[#132247] transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-6",
+                    !isRead && !isAdmin && "bg-indigo-50/20 dark:bg-indigo-500/10",
+                    isRanking && "border-l-4 border-l-amber-400 bg-amber-50/10 dark:bg-amber-500/5"
                   )}
                 >
                   <div className="flex items-start gap-4 flex-1 min-w-0">
@@ -447,7 +447,7 @@ export default function ComunicadosPage() {
                           {tipoInfo.label}
                         </span>
                         {ann.prioridade === "alta" && (
-                          <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 bg-rose-50 text-rose-600 border border-rose-200 rounded-full">
+                          <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30 rounded-full">
                             Alta Prioridade
                           </span>
                         )}
@@ -464,28 +464,28 @@ export default function ComunicadosPage() {
 
                       <h3
                         onClick={() => setViewingAnnouncement(ann)}
-                        className="text-base font-black font-headline text-slate-900 hover:text-indigo-600 transition-colors cursor-pointer flex items-center gap-2"
+                        className="text-base font-black font-headline text-slate-900 dark:text-slate-100 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer flex items-center gap-2"
                       >
                         {ann.titulo}
                       </h3>
 
-                      <p className="text-sm text-slate-600 line-clamp-2 leading-relaxed font-normal whitespace-pre-line">
+                      <p className="text-sm text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed font-normal whitespace-pre-line">
                         {ann.mensagem}
                       </p>
 
                       {/* Ranking Highlight Info Banner */}
                       {isRanking && ann.ranking_leader_name && (
                         <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
-                          <span className="px-2.5 py-1 bg-amber-100/70 border border-amber-200 text-amber-800 rounded-lg font-bold flex items-center gap-1.5">
+                          <span className="px-2.5 py-1 bg-amber-100/70 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 rounded-lg font-bold flex items-center gap-1.5">
                             🥇 1º: {ann.ranking_leader_name} ({ann.ranking_leader_score?.toLocaleString("pt-BR")} pts)
                           </span>
                           {ann.ranking_runner_up_name && (
-                            <span className="px-2.5 py-1 bg-slate-100 border border-slate-200 text-slate-700 rounded-lg font-bold flex items-center gap-1.5">
+                            <span className="px-2.5 py-1 bg-slate-100 dark:bg-[#162752] border border-slate-200 dark:border-[#1e3264] text-slate-700 dark:text-slate-200 rounded-lg font-bold flex items-center gap-1.5">
                               🥈 2º: {ann.ranking_runner_up_name} ({ann.ranking_runner_up_score?.toLocaleString("pt-BR")} pts)
                             </span>
                           )}
                           {typeof ann.ranking_diff === "number" && ann.ranking_diff > 0 && (
-                            <span className="text-rose-600 font-extrabold">
+                            <span className="text-rose-600 dark:text-rose-400 font-extrabold">
                               🔥 Dif: {ann.ranking_diff.toLocaleString("pt-BR")} pts
                             </span>
                           )}
@@ -493,20 +493,20 @@ export default function ComunicadosPage() {
                       )}
 
                       <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-slate-400 font-medium">
-                        <span className="flex items-center gap-1.5 text-slate-600 font-bold">
-                          <Users className="w-3.5 h-3.5 text-indigo-500" />
+                        <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-bold">
+                          <Users className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400" />
                           {getAudienceLabel(ann.destinatarios)}
                         </span>
 
                         {isAdmin && (
-                          <span className="text-indigo-600 font-extrabold flex items-center gap-1">
+                          <span className="text-indigo-600 dark:text-indigo-400 font-extrabold flex items-center gap-1">
                             <Eye className="w-3.5 h-3.5" />
                             {reachPct}% de Alcance ({readCount} visualizações)
                           </span>
                         )}
 
                         <span className="text-slate-400">
-                          Por: <strong className="text-slate-700">{ann.autor}</strong>
+                          Por: <strong className="text-slate-700 dark:text-slate-200">{ann.autor}</strong>
                         </span>
                       </div>
                     </div>
@@ -519,7 +519,7 @@ export default function ComunicadosPage() {
                         setViewingAnnouncement(ann);
                         markAnnouncementAsRead(ann.id, userKey);
                       }}
-                      className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                      className="px-4 py-2 bg-slate-100 dark:bg-[#162752] hover:bg-slate-200 dark:hover:bg-[#1e3369] text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition-colors cursor-pointer"
                     >
                       Ler Completo
                     </button>
@@ -540,8 +540,8 @@ export default function ComunicadosPage() {
                           className={cn(
                             "p-2 rounded-xl border transition-colors cursor-pointer",
                             ann.status === "ativo"
-                              ? "bg-slate-50 border-slate-200 text-slate-600 hover:bg-amber-50 hover:text-amber-600"
-                              : "bg-emerald-50 border-emerald-200 text-emerald-600 hover:bg-emerald-100"
+                              ? "bg-slate-50 dark:bg-[#162752] border-slate-200 dark:border-[#1e3264] text-slate-600 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-500/15 hover:text-amber-600 dark:hover:text-amber-400"
+                              : "bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100"
                           )}
                           title={ann.status === "ativo" ? "Arquivar/Desativar" : "Reativar Comunicado"}
                         >
@@ -550,7 +550,7 @@ export default function ComunicadosPage() {
 
                         <button
                           onClick={() => handleOpenEdit(ann)}
-                          className="p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200 transition-colors cursor-pointer"
+                          className="p-2 rounded-xl bg-slate-50 dark:bg-[#162752] border border-slate-200 dark:border-[#1e3264] text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/15 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-200 transition-colors cursor-pointer"
                           title="Editar"
                         >
                           <Edit className="w-4 h-4" />
@@ -558,7 +558,7 @@ export default function ComunicadosPage() {
 
                         <button
                           onClick={() => handleDelete(ann.id)}
-                          className="p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition-colors cursor-pointer"
+                          className="p-2 rounded-xl bg-slate-50 dark:bg-[#162752] border border-slate-200 dark:border-[#1e3264] text-slate-600 dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-200 transition-colors cursor-pointer"
                           title="Excluir"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -576,7 +576,7 @@ export default function ComunicadosPage() {
             totalItems={visibleAnnouncements.length}
             itemsPerPage={ITEMS_PER_PAGE}
             onPageChange={setCurrentPage}
-            className="p-6 border-t border-slate-100"
+            className="p-6 border-t border-slate-100 dark:border-[#1c2e5e]"
           />
         </div>
       )}
@@ -586,7 +586,7 @@ export default function ComunicadosPage() {
         <AnimatePresence>
           {isDrawerOpen && (
             <div
-              className="fixed inset-0 z-[99999] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto"
+              className="fixed inset-0 z-[99999] flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 overflow-y-auto"
               onClick={(e) => { if (e.target === e.currentTarget) setIsDrawerOpen(false); }}
             >
               <motion.div
@@ -594,7 +594,7 @@ export default function ComunicadosPage() {
                 animate={{ scale: 1, opacity: 1, y: 0 }}
                 exit={{ scale: 0.95, opacity: 0, y: 20 }}
                 transition={{ type: "spring", damping: 28, stiffness: 300 }}
-                className="bg-white w-full max-w-2xl max-h-[90vh] shadow-2xl rounded-3xl border border-slate-200 flex flex-col overflow-hidden my-auto"
+                className="bg-white dark:bg-[#0f1b38] w-full max-w-2xl max-h-[90vh] shadow-2xl rounded-3xl border border-slate-200 dark:border-[#1e3264] flex flex-col overflow-hidden my-auto"
               >
               {/* Modal Header */}
               <div className="bg-gradient-to-r from-indigo-600 via-indigo-700 to-brand-orange p-6 text-white flex items-center justify-between shrink-0 rounded-t-3xl">
@@ -620,7 +620,7 @@ export default function ComunicadosPage() {
               {/* Modal Body */}
               <div className="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-6">
                 {formError && (
-                  <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs font-bold flex items-center gap-2">
+                  <div className="p-3 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-500/30 rounded-xl text-rose-700 dark:text-rose-300 text-xs font-bold flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 shrink-0" />
                     {formError}
                   </div>
@@ -628,12 +628,12 @@ export default function ComunicadosPage() {
 
                 {/* Tipo / Categoria */}
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-2">
+                  <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
                     Estilo Visual / Categoria
                   </label>
                   <div className="grid grid-cols-3 gap-2">
                     {[
-                      { type: "informativo", label: "Informativo", icon: Megaphone, color: "text-indigo-600" },
+                      { type: "informativo", label: "Informativo", icon: Megaphone, color: "text-indigo-600 dark:text-indigo-400" },
                       { type: "ranking", label: "Ranking", icon: Trophy, color: "text-amber-500" },
                       { type: "importante", label: "Importante", icon: AlertTriangle, color: "text-rose-500" },
                     ].map((item) => {
@@ -654,8 +654,8 @@ export default function ComunicadosPage() {
                           className={cn(
                             "flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all cursor-pointer",
                             isSelected
-                              ? "bg-indigo-50/80 border-indigo-500 text-indigo-900 shadow-sm"
-                              : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
+                              ? "bg-indigo-50/80 dark:bg-indigo-500/20 border-indigo-500 text-indigo-900 dark:text-indigo-200 shadow-sm"
+                              : "bg-slate-50 dark:bg-[#132247] border-slate-200 dark:border-[#1e3264] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#172957]"
                           )}
                         >
                           <Icon className={cn("w-5 h-5 mb-1", item.color)} />
@@ -666,11 +666,11 @@ export default function ComunicadosPage() {
                   </div>
                 </div>
 
-                {/* PRÉVIA DINÂMICA DE RANKING (SEÇÃO 15 DA ESPECIFICAÇÃO) */}
+                {/* PRÉVIA DINÂMICA DE RANKING */}
                 {formTipo === "ranking" && (
-                  <div className="bg-gradient-to-br from-amber-50 via-orange-50/40 to-slate-50 border-2 border-amber-300/80 rounded-2xl p-5 shadow-sm space-y-4">
+                  <div className="bg-gradient-to-br from-amber-50 via-orange-50/40 to-slate-50 dark:from-amber-950/30 dark:via-[#132247] dark:to-[#0f1b38] border-2 border-amber-300/80 dark:border-amber-500/40 rounded-2xl p-5 shadow-sm space-y-4">
                     <div className="flex items-center justify-between">
-                      <h4 className="text-xs font-black uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                      <h4 className="text-xs font-black uppercase tracking-wider text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
                         <Trophy className="w-4 h-4 text-amber-500" /> Prévia Oficial do Ranking Atual ({activeMonthInfo.label})
                       </h4>
                       <button
@@ -686,7 +686,7 @@ export default function ComunicadosPage() {
                     {liveRankingData.firstPlace ? (
                       <div className="space-y-3">
                         {/* 1º Lugar */}
-                        <div className="flex items-center gap-3 bg-white p-3.5 rounded-xl border border-amber-200 shadow-xs">
+                        <div className="flex items-center gap-3 bg-white dark:bg-[#0f1b38] p-3.5 rounded-xl border border-amber-200 dark:border-amber-500/30 shadow-xs">
                           {liveRankingData.leaderPhoto ? (
                             <img
                               src={liveRankingData.leaderPhoto}
@@ -700,14 +700,14 @@ export default function ComunicadosPage() {
                           )}
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5">
-                              <span className="text-[10px] font-black uppercase px-2 py-0.5 bg-amber-100 text-amber-800 rounded-md">
+                              <span className="text-[10px] font-black uppercase px-2 py-0.5 bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 rounded-md">
                                 🥇 1º Lugar
                               </span>
                             </div>
-                            <p className="text-sm font-black text-slate-800 truncate mt-0.5">
+                            <p className="text-sm font-black text-slate-800 dark:text-slate-100 truncate mt-0.5">
                               {liveRankingData.firstPlace.name}
                             </p>
-                            <p className="text-xs font-black text-amber-600">
+                            <p className="text-xs font-black text-amber-600 dark:text-amber-400">
                               {liveRankingData.firstPlace.score.toLocaleString("pt-BR")} pontos
                             </p>
                           </div>
@@ -715,23 +715,23 @@ export default function ComunicadosPage() {
 
                         {/* 2º Lugar e Disputa Competitiva */}
                         {liveRankingData.secondPlace && (
-                          <div className="bg-white/80 p-3.5 rounded-xl border border-slate-200 space-y-2">
+                          <div className="bg-white/80 dark:bg-[#0f1b38] p-3.5 rounded-xl border border-slate-200 dark:border-[#1e3264] space-y-2">
                             <div className="flex items-center justify-between text-xs">
-                              <span className="font-bold text-slate-700 flex items-center gap-1">
+                              <span className="font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1">
                                 🥈 2º Lugar: <strong>{liveRankingData.secondPlace.name}</strong>
                               </span>
-                              <span className="font-black text-slate-600">
+                              <span className="font-black text-slate-600 dark:text-slate-300">
                                 {liveRankingData.secondPlace.score.toLocaleString("pt-BR")} pontos
                               </span>
                             </div>
-                            <div className="p-2.5 bg-amber-50/70 border border-amber-200/80 rounded-lg text-xs text-amber-900 font-medium leading-relaxed">
+                            <div className="p-2.5 bg-amber-50/70 dark:bg-amber-500/15 border border-amber-200/80 dark:border-amber-500/30 rounded-lg text-xs text-amber-900 dark:text-amber-200 font-medium leading-relaxed">
                               🔥 <strong>Faltam {liveRankingData.diff.toLocaleString("pt-BR")} pontos</strong> para {liveRankingData.secondPlace.name} ultrapassar {liveRankingData.firstPlace.name}!
                             </div>
                           </div>
                         )}
                       </div>
                     ) : (
-                      <p className="text-xs text-slate-500 italic text-center py-2">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 italic text-center py-2">
                         Nenhum registro de produção encontrado no período para compor o ranking.
                       </p>
                     )}
@@ -740,7 +740,7 @@ export default function ComunicadosPage() {
 
                 {/* Título */}
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-2">
+                  <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
                     Título do Comunicado *
                   </label>
                   <input
@@ -748,13 +748,13 @@ export default function ComunicadosPage() {
                     value={formTitulo}
                     onChange={(e) => setFormTitulo(e.target.value)}
                     placeholder="Ex: Aviso Importante, Manutenção Programada..."
-                    className="w-full bg-slate-50 border border-slate-200 px-4 py-3 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
+                    className="w-full bg-slate-50 dark:bg-[#0b142b] border border-slate-200 dark:border-[#1e3264] px-4 py-3 rounded-xl text-sm font-bold text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
                   />
                 </div>
 
                 {/* Mensagem / Conteúdo */}
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-2">
+                  <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">
                     Conteúdo / Mensagem *
                   </label>
                   <textarea
@@ -762,18 +762,18 @@ export default function ComunicadosPage() {
                     value={formMensagem}
                     onChange={(e) => setFormMensagem(e.target.value)}
                     placeholder="Escreva a mensagem corporativa aqui com todos os detalhes..."
-                    className="w-full bg-slate-50 border border-slate-200 p-4 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 resize-none leading-relaxed"
+                    className="w-full bg-slate-50 dark:bg-[#0b142b] border border-slate-200 dark:border-[#1e3264] p-4 rounded-xl text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 resize-none leading-relaxed"
                   />
                 </div>
 
                 {/* Segmentação / Público */}
-                <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/80 space-y-3">
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-widest flex items-center gap-1.5">
-                    <Users className="w-4 h-4 text-indigo-600" /> Segmentação (Público)
+                <div className="bg-slate-50 dark:bg-[#132247] p-5 rounded-2xl border border-slate-200/80 dark:border-[#1e3264] space-y-3">
+                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-widest flex items-center gap-1.5">
+                    <Users className="w-4 h-4 text-indigo-600 dark:text-indigo-400" /> Segmentação (Público)
                   </label>
 
                   <div className="space-y-2">
-                    <label className="flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-indigo-300">
+                    <label className="flex items-center gap-3 p-3 bg-white dark:bg-[#0f1b38] border border-slate-200 dark:border-[#1e3264] rounded-xl cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-500/40">
                       <input
                         type="radio"
                         name="destinatarios"
@@ -782,12 +782,12 @@ export default function ComunicadosPage() {
                         className="text-indigo-600 focus:ring-indigo-500"
                       />
                       <div>
-                        <p className="text-xs font-bold text-slate-800">Todos os Colaboradores</p>
+                        <p className="text-xs font-bold text-slate-800 dark:text-slate-100">Todos os Colaboradores</p>
                         <p className="text-[10px] text-slate-400">Envio global para toda a empresa</p>
                       </div>
                     </label>
 
-                    <label className="flex items-center gap-3 p-3 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-indigo-300">
+                    <label className="flex items-center gap-3 p-3 bg-white dark:bg-[#0f1b38] border border-slate-200 dark:border-[#1e3264] rounded-xl cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-500/40">
                       <input
                         type="radio"
                         name="destinatarios"
@@ -796,7 +796,7 @@ export default function ComunicadosPage() {
                         className="text-indigo-600 focus:ring-indigo-500"
                       />
                       <div>
-                        <p className="text-xs font-bold text-slate-800">Apenas Estagiários</p>
+                        <p className="text-xs font-bold text-slate-800 dark:text-slate-100">Apenas Estagiários</p>
                         <p className="text-[10px] text-slate-400">Exclusivo para credenciais de teste/estágio</p>
                       </div>
                     </label>
@@ -804,9 +804,9 @@ export default function ComunicadosPage() {
                 </div>
 
                 {/* Disparo */}
-                <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200/80 space-y-3">
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-widest flex items-center gap-1.5">
-                    <Clock className="w-4 h-4 text-indigo-600" /> Disparo
+                <div className="bg-slate-50 dark:bg-[#132247] p-5 rounded-2xl border border-slate-200/80 dark:border-[#1e3264] space-y-3">
+                  <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-widest flex items-center gap-1.5">
+                    <Clock className="w-4 h-4 text-indigo-600 dark:text-indigo-400" /> Disparo
                   </label>
 
                   <div className="grid grid-cols-2 gap-2">
@@ -817,7 +817,7 @@ export default function ComunicadosPage() {
                         "p-3 rounded-xl border text-center text-xs font-bold transition-all cursor-pointer",
                         formDisparoTipo === "imediato"
                           ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
-                          : "bg-white border-slate-200 text-slate-700 hover:bg-slate-100"
+                          : "bg-white dark:bg-[#0f1b38] border-slate-200 dark:border-[#1e3264] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#172957]"
                       )}
                     >
                       Imediato (Agora)
@@ -829,7 +829,7 @@ export default function ComunicadosPage() {
                         "p-3 rounded-xl border text-center text-xs font-bold transition-all cursor-pointer",
                         formDisparoTipo === "agendado"
                           ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
-                          : "bg-white border-slate-200 text-slate-700 hover:bg-slate-100"
+                          : "bg-white dark:bg-[#0f1b38] border-slate-200 dark:border-[#1e3264] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#172957]"
                       )}
                     >
                       Agendado
@@ -841,18 +841,18 @@ export default function ComunicadosPage() {
                       type="datetime-local"
                       value={formAgendadoData}
                       onChange={(e) => setFormAgendadoData(e.target.value)}
-                      className="w-full bg-white border border-slate-200 p-3 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-indigo-500"
+                      className="w-full bg-white dark:bg-[#0b142b] border border-slate-200 dark:border-[#1e3264] p-3 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
                     />
                   )}
                 </div>
               </div>
 
               {/* Modal Footer */}
-              <div className="p-6 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-3 shrink-0 rounded-b-3xl">
+              <div className="p-6 border-t border-slate-200 dark:border-[#1c2e5e] bg-slate-50 dark:bg-[#0c1732] flex items-center justify-between gap-3 shrink-0 rounded-b-3xl">
                 <button
                   type="button"
                   onClick={() => handleSave("rascunho")}
-                  className="px-5 py-3 border border-slate-300 text-slate-700 hover:bg-slate-100 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                  className="px-5 py-3 border border-slate-300 dark:border-[#1e3264] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#162752] rounded-xl text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
                 >
                   Salvar Rascunho
                 </button>
