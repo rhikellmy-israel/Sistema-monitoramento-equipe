@@ -119,14 +119,30 @@ const parseNumericQty = (rawQty: any): number => {
 
 type ImportType = "fechamento" | "attendance" | "products_base" | "entradas_setor" | "saidas_setor" | "monitoring" | "scheduling";
 
+const MODULE_SAVE_CONFIG: Record<ImportType, {
+  moduleKey: "db_monitoringData" | "db_fechamentoData" | "db_attendanceData" | "db_scheduling" | "db_products_base" | "db_entradasSetor" | "db_saidasSetor";
+  route: string;
+}> = {
+  monitoring: { moduleKey: "db_monitoringData", route: "/dashboard" },
+  fechamento: { moduleKey: "db_fechamentoData", route: "/fechamento" },
+  products_base: { moduleKey: "db_products_base", route: "/import" },
+  entradas_setor: { moduleKey: "db_entradasSetor", route: "/fechamento" },
+  saidas_setor: { moduleKey: "db_saidasSetor", route: "/fechamento" },
+  attendance: { moduleKey: "db_attendanceData", route: "/attendance" },
+  scheduling: { moduleKey: "db_scheduling", route: "/dashboard" },
+};
+
 export default function ImportPage() {
   const navigate = useNavigate();
-  const { setMonitoringData, setFechamentoData, setAttendanceData, setProductsBase, setSchedulingData, setEntradasSetorData, setSaidasSetorData, currentUser, importHistory, setImportHistory } = useData();
+  const { currentUser, importHistory, commitImportBatch, deleteImportBatch } = useData();
   const [importType, setImportType] = useState<ImportType>("fechamento");
   const [uploadStatus, setUploadStatus] = useState<
-    "idle" | "validating" | "success" | "error"
+    "idle" | "validating" | "saving" | "success" | "error"
   >("idle");
   const [errorDetails, setErrorDetails] = useState<string[]>([]);
+  const [saveError, setSaveError] = useState<string>("");
+  const [saveProgress, setSaveProgress] = useState<{ done: number; total: number } | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [fileName, setFileName] = useState("");
   const [tempParsedData, setTempParsedData] = useState<any[]>([]);
   const [showStructure, setShowStructure] = useState(false);
@@ -138,6 +154,8 @@ export default function ImportPage() {
     setFileName(file.name);
     setUploadStatus("validating");
     setErrorDetails([]);
+    setSaveError("");
+    setSaveProgress(null);
     setShowStructure(false);
 
     const reader = new FileReader();
@@ -302,126 +320,139 @@ export default function ImportPage() {
   };
 
   const handleSaveAndStart = async () => {
-    if (uploadStatus === "success") {
-      setUploadStatus("validating"); // Reutiliza este state para dar a sensação de loading ("Salvando...")
-      
-      setTimeout(() => {
-          try {
-              const importId = "imp-" + Date.now() + "-" + Math.random().toString(36).substr(2, 5);
-              
-              setImportHistory((prev: any) => [{
-                id: importId,
-                file_name: fileName,
-                module: importType,
-                imported_by: currentUser?.id || "local",
-                created_at: new Date().toISOString()
-              }, ...(Array.isArray(prev) ? prev : [])]);
+    if (uploadStatus !== "success") return;
 
-              const payload = tempParsedData.map((row, idx) => {
-                  if (importType === "monitoring") {
-                     return {
-                         import_id: importId,
-                         dia_da_semana: findValByAlias(row, "DIA DA SEMANA") ? String(findValByAlias(row, "DIA DA SEMANA")) : null,
-                         data_registro: findValByAlias(row, "DATA") ? normalizeDateToISO(findValByAlias(row, "DATA")) : null,
-                         funcionario: findValByAlias(row, "FUNCIONÁRIO") ? String(findValByAlias(row, "FUNCIONÁRIO")) : null,
-                         limpos: Number(findValByAlias(row, "LIMPOS")) || 0,
-                         testados: Number(findValByAlias(row, "TESTADOS")) || 0,
-                         observacao: findValByAlias(row, "OBSERVAÇÃO") ? String(findValByAlias(row, "OBSERVAÇÃO")) : null,
-                     };
-                  }
-                  if (importType === "scheduling") {
-                      return {
-                          import_id: importId,
-                          data: findValByAlias(row, "DATA") ? normalizeDateToISO(findValByAlias(row, "DATA")) : null,
-                          tecnico: findValByAlias(row, "TÉCNICO") || "",
-                          horario: findValByAlias(row, "HORÁRIO") || "",
-                          status: findValByAlias(row, "STATUS") || "",
-                          observacao: findValByAlias(row, "OBSERVAÇÃO") || ""
-                      };
-                  }
-                  if (importType === "products_base") {
-                      return {
-                          import_id: importId,
-                          id_produto: String(findValByAlias(row, "ID") || `prod-${idx}`),
-                          descricao: String(findValByAlias(row, "DESCRIÇÃO PRODUTO") || findValByAlias(row, "DESCRIÇÃO") || "")
-                      };
-                  }
-                  if (importType === "entradas_setor") {
-                      const rawDate = findValByAlias(row, "DATA DA CRIAÇÃO");
-                      const rawQty = findValByAlias(row, "QUANTIDADE");
-                      const validQty = parseNumericQty(rawQty);
-                      const rawDesc = findValByAlias(row, "DESCRIÇÃO") || "";
-                      const rawDescProd = findValByAlias(row, "DESCRIÇÃO PRODUTO") || rawDesc || "PRODUTO DIVERSO";
+    setSaveError("");
+    setSaveProgress(null);
+    setUploadStatus("saving");
 
-                      return {
-                          import_id: importId,
-                          data_criacao: rawDate ? (normalizeDateToISO(rawDate) || String(rawDate)) : new Date().toISOString().split("T")[0],
-                          nome: String(findValByAlias(row, "NOME") || "Geral"),
-                          almoxarifado_origem: String(findValByAlias(row, "ALMOXARIFADO ORIGEM") || ""),
-                          descricao: String(rawDesc),
-                          almoxarifado_destino: String(findValByAlias(row, "ALMOXARIFADO DESTINO") || ""),
-                          descricao_produto: String(rawDescProd),
-                          quantidade: validQty
-                      };
-                  }
-                  if (importType === "saidas_setor") {
-                      const rawDate = findValByAlias(row, "DATA DA CRIAÇÃO");
-                      const rawQty = findValByAlias(row, "QUANTIDADE");
-                      const validQty = parseNumericQty(rawQty);
-                      const rawId = findValByAlias(row, "ID");
-                      const rawProd = findValByAlias(row, "PRODUTO") || "";
-                      const rawDesc = findValByAlias(row, "DESCRIÇÃO PRODUTO") || findValByAlias(row, "DESCRIÇÃO") || rawProd || "PRODUTO DIVERSO";
+    // Aguarda um frame para renderizar o estado de salvamento antes de transformar grandes planilhas
+    await new Promise((r) => setTimeout(r, 30));
 
-                      return {
-                          id: rawId ? String(rawId) : `said-${Date.now()}-${idx}-${Math.random().toString(36).substr(2, 4)}`,
-                          import_id: importId,
-                          data_criacao: rawDate ? (normalizeDateToISO(rawDate) || String(rawDate)) : new Date().toISOString().split("T")[0],
-                          produto: String(rawProd || rawDesc),
-                          descricao_produto: String(rawDesc),
-                          quantidade: validQty,
-                          almoxarifado_origem: String(findValByAlias(row, "ALMOXARIFADO ORIGEM") || ""),
-                          almoxarifado_destino: String(findValByAlias(row, "ALMOXARIFADO DESTINO") || ""),
-                          observacao: String(findValByAlias(row, "OBSERVAÇÃO") || ""),
-                          nome: String(findValByAlias(row, "NOME") || "Geral")
-                      };
-                  }
-                  return {
-                     import_id: importId,
-                     data_criacao: findValByAlias(row, "DATA DA CRIAÇÃO") ? normalizeDateToISO(findValByAlias(row, "DATA DA CRIAÇÃO")) : null,
-                     produto: String(findValByAlias(row, "PRODUTO") || ""),
-                     descricao: String(findValByAlias(row, "DESCRIÇÃO") || ""),
-                     mac: String(findValByAlias(row, "MAC") || ""),
-                     almoxarifado_origem: String(findValByAlias(row, "ALMOXARIFADO ORIGEM") || ""),
-                     almoxarifado_destino: String(findValByAlias(row, "ALMOXARIFADO DESTINO") || ""),
-                     situacao: String(findValByAlias(row, "SITUAÇÃO") || ""),
-                     id_almoxarifado: String(findValByAlias(row, "ID ALMOXARIFADO") || ""),
-                     data_confirmacao: findValByAlias(row, "DATA DE CONFIRMAÇÃO") ? normalizeDateToISO(findValByAlias(row, "DATA DE CONFIRMAÇÃO")) : null,
-                     observacao: String(findValByAlias(row, "OBSERVAÇÃO") || "")
-                  };
-              });
+    try {
+      const importId = "imp-" + Date.now() + "-" + Math.random().toString(36).substr(2, 5);
+      const historyEntry = {
+        id: importId,
+        file_name: fileName,
+        module: importType,
+        imported_by: currentUser?.id || "local",
+        created_at: new Date().toISOString(),
+      };
 
-              if (importType === "monitoring") {
-                   setMonitoringData((prev: any) => [...payload, ...(Array.isArray(prev) ? prev : [])]);
-                   navigate("/dashboard");
-              } else if (importType === "fechamento") {
-                   setFechamentoData((prev: any) => [...payload, ...(Array.isArray(prev) ? prev : [])]);
-                   navigate("/fechamento");
-              } else if (importType === "products_base") {
-                   setProductsBase((prev: any) => [...payload, ...(Array.isArray(prev) ? prev : [])]);
-                   navigate("/import");
-              } else if (importType === "entradas_setor") {
-                   setEntradasSetorData((prev: any) => [...payload, ...(Array.isArray(prev) ? prev : [])]);
-                   navigate("/fechamento");
-              } else if (importType === "saidas_setor") {
-                   setSaidasSetorData((prev: any) => [...payload, ...(Array.isArray(prev) ? prev : [])]);
-                   navigate("/fechamento");
-              }
-          } catch (e: any) {
-              console.error(e);
-              alert("Erro grave ao salvar os dados locais: " + e.message);
-              setUploadStatus("error");
-          }
-      }, 50);
+      const payload = tempParsedData.map((row, idx) => {
+        if (importType === "monitoring") {
+          return {
+            import_id: importId,
+            dia_da_semana: findValByAlias(row, "DIA DA SEMANA") ? String(findValByAlias(row, "DIA DA SEMANA")) : null,
+            data_registro: findValByAlias(row, "DATA") ? normalizeDateToISO(findValByAlias(row, "DATA")) : null,
+            funcionario: findValByAlias(row, "FUNCIONÁRIO") ? String(findValByAlias(row, "FUNCIONÁRIO")) : null,
+            limpos: Number(findValByAlias(row, "LIMPOS")) || 0,
+            testados: Number(findValByAlias(row, "TESTADOS")) || 0,
+            observacao: findValByAlias(row, "OBSERVAÇÃO") ? String(findValByAlias(row, "OBSERVAÇÃO")) : null,
+          };
+        }
+        if (importType === "scheduling") {
+          return {
+            import_id: importId,
+            data: findValByAlias(row, "DATA") ? normalizeDateToISO(findValByAlias(row, "DATA")) : null,
+            tecnico: findValByAlias(row, "TÉCNICO") || "",
+            horario: findValByAlias(row, "HORÁRIO") || "",
+            status: findValByAlias(row, "STATUS") || "",
+            observacao: findValByAlias(row, "OBSERVAÇÃO") || "",
+          };
+        }
+        if (importType === "products_base") {
+          return {
+            import_id: importId,
+            id_produto: String(findValByAlias(row, "ID") || `prod-${idx}`),
+            descricao: String(findValByAlias(row, "DESCRIÇÃO PRODUTO") || findValByAlias(row, "DESCRIÇÃO") || ""),
+          };
+        }
+        if (importType === "entradas_setor") {
+          const rawDate = findValByAlias(row, "DATA DA CRIAÇÃO");
+          const rawQty = findValByAlias(row, "QUANTIDADE");
+          const validQty = parseNumericQty(rawQty);
+          const rawDesc = findValByAlias(row, "DESCRIÇÃO") || "";
+          const rawDescProd = findValByAlias(row, "DESCRIÇÃO PRODUTO") || rawDesc || "PRODUTO DIVERSO";
+
+          return {
+            import_id: importId,
+            data_criacao: rawDate ? (normalizeDateToISO(rawDate) || String(rawDate)) : new Date().toISOString().split("T")[0],
+            nome: String(findValByAlias(row, "NOME") || "Geral"),
+            almoxarifado_origem: String(findValByAlias(row, "ALMOXARIFADO ORIGEM") || ""),
+            descricao: String(rawDesc),
+            almoxarifado_destino: String(findValByAlias(row, "ALMOXARIFADO DESTINO") || ""),
+            descricao_produto: String(rawDescProd),
+            quantidade: validQty,
+          };
+        }
+        if (importType === "saidas_setor") {
+          const rawDate = findValByAlias(row, "DATA DA CRIAÇÃO");
+          const rawQty = findValByAlias(row, "QUANTIDADE");
+          const validQty = parseNumericQty(rawQty);
+          const rawId = findValByAlias(row, "ID");
+          const rawProd = findValByAlias(row, "PRODUTO") || "";
+          const rawDesc = findValByAlias(row, "DESCRIÇÃO PRODUTO") || findValByAlias(row, "DESCRIÇÃO") || rawProd || "PRODUTO DIVERSO";
+
+          return {
+            id: rawId ? String(rawId) : `said-${Date.now()}-${idx}-${Math.random().toString(36).substr(2, 4)}`,
+            import_id: importId,
+            data_criacao: rawDate ? (normalizeDateToISO(rawDate) || String(rawDate)) : new Date().toISOString().split("T")[0],
+            produto: String(rawProd || rawDesc),
+            descricao_produto: String(rawDesc),
+            quantidade: validQty,
+            almoxarifado_origem: String(findValByAlias(row, "ALMOXARIFADO ORIGEM") || ""),
+            almoxarifado_destino: String(findValByAlias(row, "ALMOXARIFADO DESTINO") || ""),
+            observacao: String(findValByAlias(row, "OBSERVAÇÃO") || ""),
+            nome: String(findValByAlias(row, "NOME") || "Geral"),
+          };
+        }
+        const rawDataCriacao = findValByAlias(row, "DATA DA CRIAÇÃO");
+        const rawDataConf = findValByAlias(row, "DATA DE CONFIRMAÇÃO");
+        return {
+          import_id: importId,
+          data_criacao: (rawDataCriacao ? normalizeDateToISO(rawDataCriacao) : null)
+            || (rawDataConf ? normalizeDateToISO(rawDataConf) : null)
+            || (rawDataCriacao ? String(rawDataCriacao) : null),
+          produto: String(findValByAlias(row, "PRODUTO") || ""),
+          descricao: String(findValByAlias(row, "DESCRIÇÃO") || ""),
+          mac: String(findValByAlias(row, "MAC") || ""),
+          almoxarifado_origem: String(findValByAlias(row, "ALMOXARIFADO ORIGEM") || ""),
+          almoxarifado_destino: String(findValByAlias(row, "ALMOXARIFADO DESTINO") || ""),
+          situacao: String(findValByAlias(row, "SITUAÇÃO") || ""),
+          id_almoxarifado: String(findValByAlias(row, "ID ALMOXARIFADO") || ""),
+          data_confirmacao: rawDataConf ? normalizeDateToISO(rawDataConf) : null,
+          observacao: String(findValByAlias(row, "OBSERVAÇÃO") || ""),
+        };
+      });
+
+      const target = MODULE_SAVE_CONFIG[importType];
+      const saveResult = await commitImportBatch({
+        moduleKey: target.moduleKey,
+        historyEntry,
+        rows: payload,
+        onProgress: (done, total) => setSaveProgress({ done, total }),
+      });
+
+      if (!saveResult.ok) {
+        setSaveError(saveResult.error || "Não foi possível confirmar a gravação dos dados no banco.");
+        setUploadStatus("error");
+        setSaveProgress(null);
+        return;
+      }
+
+      setSaveProgress(null);
+      if (target.route === "/import") {
+        setUploadStatus("idle");
+        setTempParsedData([]);
+        setFileName("");
+      }
+      navigate(target.route);
+    } catch (e: any) {
+      console.error(e);
+      setSaveError(e?.message || "Erro inesperado ao persistir os dados da importação.");
+      setUploadStatus("error");
+      setSaveProgress(null);
     }
   };
 
@@ -429,14 +460,12 @@ export default function ImportPage() {
     const confirm = window.confirm(`Tem certeza que deseja excluir em lote o arquivo "${fileNameDelete}"? Isso removerá os registros importados desta carga instantaneamente e afetará as visualizações de todos os usuários.`);
     if (!confirm) return;
 
-    setMonitoringData((prev: any) => prev.filter((r: any) => r.import_id !== id));
-    setFechamentoData((prev: any) => prev.filter((r: any) => r.import_id !== id));
-    setAttendanceData((prev: any) => prev.filter((r: any) => r.import_id !== id));
-    setSchedulingData((prev: any) => prev.filter((r: any) => r.import_id !== id));
-    setProductsBase((prev: any) => prev.filter((r: any) => r.import_id !== id));
-    setEntradasSetorData((prev: any) => prev.filter((r: any) => r.import_id !== id));
-    setSaidasSetorData((prev: any) => prev.filter((r: any) => r.import_id !== id));
-    setImportHistory((prev: any) => prev.filter((r: any) => r.id !== id));
+    setDeletingId(id);
+    const res = await deleteImportBatch(id);
+    setDeletingId(null);
+    if (!res.ok) {
+      alert(`Falha ao excluir lote do banco de dados: ${res.error || "tente novamente."}`);
+    }
   };
 
   const renderStatusIcon = () => {
@@ -444,6 +473,7 @@ export default function ImportPage() {
       case "idle":
         return <Upload className="w-6 h-6 text-slate-400" />;
       case "validating":
+      case "saving":
         return <Loader2 className="w-6 h-6 text-indigo-500 animate-spin" />;
       case "success":
         return <CheckCircle2 className="w-6 h-6 text-tertiary" />;
@@ -458,10 +488,14 @@ export default function ImportPage() {
         return "Aguardando...";
       case "validating":
         return "Validando...";
+      case "saving":
+        return saveProgress && saveProgress.total > 1
+          ? `Salvando (${saveProgress.done}/${saveProgress.total})...`
+          : "Salvando na Nuvem...";
       case "success":
         return "Sucesso!";
       case "error":
-        return "Falha na Validação";
+        return saveError ? "Falha na Gravação" : "Falha na Validação";
     }
   };
 
@@ -492,7 +526,7 @@ export default function ImportPage() {
                 ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
                 : uploadStatus === "error"
                   ? "bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400"
-                  : uploadStatus === "validating"
+                  : uploadStatus === "validating" || uploadStatus === "saving"
                     ? "bg-indigo-50 dark:bg-indigo-500/15 text-indigo-500 dark:text-indigo-400"
                     : "bg-slate-100 dark:bg-[#162752] text-slate-400"
             }`}
@@ -722,6 +756,30 @@ export default function ImportPage() {
                 </div>
               )}
 
+              {uploadStatus === "saving" && (
+                <div className="flex-1 flex flex-col items-center justify-center text-primary p-10 text-center space-y-4">
+                  <Loader2 className="w-16 h-16 animate-spin opacity-60" />
+                  <div>
+                    <p className="text-base font-bold">
+                      Gravando {tempParsedData.length.toLocaleString("pt-BR")} registros com segurança na nuvem...
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                      {saveProgress && saveProgress.total > 0
+                        ? `Enviando lote ${saveProgress.done} de ${saveProgress.total}. Não feche ou atualize esta página.`
+                        : "Preparando gravação persistente. Aguarde a confirmação..."}
+                    </p>
+                  </div>
+                  {saveProgress && saveProgress.total > 0 && (
+                    <div className="w-full max-w-sm bg-slate-200 dark:bg-[#132247] rounded-full h-2.5 overflow-hidden">
+                      <div
+                        className="bg-indigo-600 h-full transition-all duration-300"
+                        style={{ width: `${Math.round((saveProgress.done / saveProgress.total) * 100)}%` }}
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+
               {uploadStatus === "success" && (
                 <div className="flex-1 flex flex-col items-center justify-center text-emerald-700 dark:text-emerald-300 p-10 text-center bg-emerald-50/50 dark:bg-emerald-500/10 rounded-xl border border-emerald-200 dark:border-emerald-500/30">
                   <CheckCircle2 className="w-16 h-16 mb-4" />
@@ -769,27 +827,43 @@ export default function ImportPage() {
                   <div className="flex items-center gap-3 mb-4 text-rose-600 dark:text-rose-400">
                     <XCircle className="w-8 h-8" />
                     <h3 className="text-xl font-headline font-bold">
-                      Mapeamento Incorreto
+                      {saveError ? "Falha ao Salvar Importação" : "Mapeamento Incorreto"}
                     </h3>
                   </div>
-                  <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-6">
-                    O arquivo "{fileName}" não possui a estrutura exigida. As
-                    seguintes colunas não foram encontradas na primeira linha da
-                    planilha:
-                  </p>
-                  <ul className="space-y-2 mb-6 w-full max-w-lg">
-                    {errorDetails.map((err, idx) => (
-                      <li
-                        key={idx}
-                        className="flex items-center gap-2 bg-white dark:bg-[#0f1b38] px-4 py-2 rounded border border-rose-200 dark:border-rose-500/30 text-xs font-bold text-rose-600 dark:text-rose-300 uppercase shadow-xs"
-                      >
-                        <AlertTriangle className="w-4 h-4 shrink-0" /> {err}
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                    Corrija sua planilha e tente enviar novamente.
-                  </p>
+                  {saveError ? (
+                    <>
+                      <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-4">
+                        Os dados de "{fileName}" não puderam ser confirmados no banco de dados. A importação não foi registrada como ativa para evitar inconsistências.
+                      </p>
+                      <div className="w-full max-w-lg bg-white dark:bg-[#0f1b38] px-4 py-3 rounded border border-rose-200 dark:border-rose-500/30 text-xs font-bold text-rose-600 dark:text-rose-300 mb-4">
+                        {saveError}
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                        Verifique sua conexão e selecione a planilha novamente para reenviar.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-sm font-medium text-slate-700 dark:text-slate-300 mb-6">
+                        O arquivo "{fileName}" não possui a estrutura exigida. As
+                        seguintes colunas não foram encontradas na primeira linha da
+                        planilha:
+                      </p>
+                      <ul className="space-y-2 mb-6 w-full max-w-lg">
+                        {errorDetails.map((err, idx) => (
+                          <li
+                            key={idx}
+                            className="flex items-center gap-2 bg-white dark:bg-[#0f1b38] px-4 py-2 rounded border border-rose-200 dark:border-rose-500/30 text-xs font-bold text-rose-600 dark:text-rose-300 uppercase shadow-xs"
+                          >
+                            <AlertTriangle className="w-4 h-4 shrink-0" /> {err}
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                        Corrija sua planilha e tente enviar novamente.
+                      </p>
+                    </>
+                  )}
                 </div>
               )}
                 </>
@@ -892,11 +966,13 @@ export default function ImportPage() {
                    </div>
                    
                    <button 
+                     disabled={deletingId === history.id}
                      onClick={() => handleDeleteHistory(history.id, history.file_name)}
-                     className="px-3 py-2 bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-200/70 dark:border-rose-500/30 rounded hover:bg-rose-100 dark:hover:bg-rose-500/25 cursor-pointer transition-colors flex items-center gap-2 text-xs font-bold"
+                     className={`px-3 py-2 bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-200/70 dark:border-rose-500/30 rounded hover:bg-rose-100 dark:hover:bg-rose-500/25 transition-colors flex items-center gap-2 text-xs font-bold ${deletingId === history.id ? "opacity-60 cursor-wait" : "cursor-pointer"}`}
                      title={`Excluir registros de ${history.file_name}`}
                    >
-                     <Trash2 className="w-4 h-4" /> Excluir Lote
+                     {deletingId === history.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                     {deletingId === history.id ? "Excluindo..." : "Excluir Lote"}
                    </button>
                 </div>
               ))}

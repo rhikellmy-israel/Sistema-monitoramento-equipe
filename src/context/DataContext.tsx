@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, ReactNode, useEffect, useRef } from "react";
 import { AttendanceRecord, AuditorConfig, TechnicianConfig, UserConfig, RmaRecord, SchedulingRecord, ProductBaseRecord, ProductionEntry, EntradaSetorRecord, SaidaSetorRecord, Announcement } from "../types";
 import { supabase } from "../lib/supabase";
+import { loadFromCloud, saveToCloud, SaveProgressCallback } from "../lib/cloudStore";
 import { normalizeDisplayName } from "../lib/nameAliasMap";
 import { normalizeDateToISO } from "../lib/dateUtils";
 import { calculateOfficialRanking, generateRankingAnnouncementData, getLatestActiveMonth } from "../lib/rankingCalculator";
@@ -64,6 +65,13 @@ interface DataContextType {
   setEntradasSetorData: (data: EntradaSetorRecord[] | ((prev: EntradaSetorRecord[]) => EntradaSetorRecord[])) => void;
   saidasSetorData: SaidaSetorRecord[];
   setSaidasSetorData: (data: SaidaSetorRecord[] | ((prev: SaidaSetorRecord[]) => SaidaSetorRecord[])) => void;
+  commitImportBatch: (params: {
+    moduleKey: "db_monitoringData" | "db_fechamentoData" | "db_attendanceData" | "db_rmaData" | "db_scheduling" | "db_products_base" | "db_entradasSetor" | "db_saidasSetor";
+    historyEntry: ImportHistoryRecord;
+    rows: any[];
+    onProgress?: SaveProgressCallback;
+  }) => Promise<{ ok: boolean; error?: string }>;
+  deleteImportBatch: (importId: string) => Promise<{ ok: boolean; error?: string }>;
 
   announcements: Announcement[];
   setAnnouncements: (data: Announcement[] | ((prev: Announcement[]) => Announcement[])) => void;
@@ -103,46 +111,31 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const addProductionEntry = async (entry: ProductionEntry): Promise<boolean> => {
     try {
-      // 1. Busca os registros mais recentes salvos no Supabase app_store
-      const { data, error } = await supabase
-        .from('app_store')
-        .select('value')
-        .eq('key', 'db_production_entries')
-        .maybeSingle();
-
-      let remoteEntries: ProductionEntry[] = [];
-      if (!error && data && data.value) {
-        remoteEntries = typeof data.value === 'string' ? JSON.parse(data.value) : data.value;
-      }
+      // 1. Busca os registros mais recentes salvos no Supabase app_store (suportando chunks)
+      const remoteRes = await loadFromCloud<ProductionEntry[]>("db_production_entries", []);
+      const remoteEntries = remoteRes.fromCloud && Array.isArray(remoteRes.data) ? remoteRes.data : [];
 
       // 2. Executa o merge atômico baseado em ID único para evitar perda/sobrescrita por múltiplos envios simultâneos
       const map = new Map<string, ProductionEntry>();
       productionEntries.forEach(e => map.set(e.id, e));
-      if (Array.isArray(remoteEntries)) {
-        remoteEntries.forEach(e => map.set(e.id, e));
-      }
+      remoteEntries.forEach(e => map.set(e.id, e));
       map.set(entry.id, entry);
 
       const merged = Array.from(map.values()).sort((a, b) => 
         new Date(b.created_at || b.date).getTime() - new Date(a.created_at || a.date).getTime()
       );
 
-      // 3. Grava no banco e valida confirmação real
-      const { error: saveErr } = await supabase
-        .from('app_store')
-        .upsert({ key: 'db_production_entries', value: merged });
+      // 3. Grava no banco (com chunking automático se necessário) e valida confirmação real
+      const saveRes = await saveToCloud("db_production_entries", merged);
 
-      if (saveErr) {
-        console.error("[addProductionEntry] Erro de gravação no Supabase:", saveErr);
+      if (!saveRes.ok) {
+        console.error("[addProductionEntry] Erro de gravação no Supabase:", saveRes.error);
         return false;
       }
 
       // 4. Atualiza estado local e ref de controle
+      initialValuesRef.current["db_production_entries"] = JSON.stringify(merged);
       setProductionEntries(merged);
-      initialValuesRef.current['db_production_entries'] = JSON.stringify(merged);
-      try {
-        localStorage.setItem('db_production_entries', JSON.stringify(merged));
-      } catch (e) {}
 
       return true;
     } catch (err) {
@@ -157,35 +150,21 @@ export function DataProvider({ children }: { children: ReactNode }) {
       setProductionEntries(prev => prev.filter(e => e.id !== id));
 
       // 2. Busca o estado mais recente no Supabase app_store
-      const { data } = await supabase
-        .from('app_store')
-        .select('value')
-        .eq('key', 'db_production_entries')
-        .maybeSingle();
-
-      let remoteEntries: ProductionEntry[] = [];
-      if (data && data.value) {
-        remoteEntries = typeof data.value === 'string' ? JSON.parse(data.value) : data.value;
-      }
+      const remoteRes = await loadFromCloud<ProductionEntry[]>("db_production_entries", []);
+      const remoteEntries = Array.isArray(remoteRes.data) ? remoteRes.data : [];
 
       // 3. Remove o registro tanto da lista remota quanto local
-      const updatedRemote = (Array.isArray(remoteEntries) ? remoteEntries : []).filter(e => e.id !== id);
+      const updatedRemote = remoteEntries.filter(e => e.id !== id);
 
       // 4. Salva a lista filtrada definitivamente no Supabase
-      const { error: saveErr } = await supabase
-        .from('app_store')
-        .upsert({ key: 'db_production_entries', value: updatedRemote });
+      const saveRes = await saveToCloud("db_production_entries", updatedRemote);
 
-      if (saveErr) {
-        console.error("[deleteProductionEntry] Erro ao deletar no Supabase:", saveErr);
+      if (!saveRes.ok) {
+        console.error("[deleteProductionEntry] Erro ao deletar no Supabase:", saveRes.error);
       }
 
-      // 5. Atualiza o snapshot de controle e localStorage com a versão limpa
-      const updatedJson = JSON.stringify(updatedRemote);
-      initialValuesRef.current['db_production_entries'] = updatedJson;
-      try {
-        localStorage.setItem('db_production_entries', updatedJson);
-      } catch (_) {}
+      // 5. Atualiza o snapshot de controle com a versão limpa
+      initialValuesRef.current["db_production_entries"] = JSON.stringify(updatedRemote);
 
       // 6. Confirma o estado local limpo
       setProductionEntries(prev => prev.filter(e => e.id !== id));
@@ -250,113 +229,102 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   // Inicializa o banco na NUVEM ao ligar o app
   useEffect(() => {
-    const loadSafe = async (key: string, defaultValue: any) => {
-        let localData = defaultValue;
-        try {
-            const localRaw = localStorage.getItem(key);
-            if (localRaw) {
-                localData = JSON.parse(localRaw);
-            }
-        } catch (e) {
-            console.error("Erro parsing local storage para", key);
-        }
-
-        try {
-            const { data } = await supabase
-                .from('app_store')
-                .select('value')
-                .eq('key', key)
-                .maybeSingle();
-                
-            if (data && data.value !== null && data.value !== undefined) {
-                const parsedData = typeof data.value === 'string' ? JSON.parse(data.value) : data.value;
-                // Cloud é a fonte da verdade oficial quando responde com sucesso
-                try { localStorage.setItem(key, JSON.stringify(parsedData)); } catch(e) { /* quota */ }
-                return parsedData;
-            } else if (localData !== undefined && localData !== null && (Array.isArray(localData) ? localData.length > 0 : true)) {
-                // Se a chave ainda não existe na nuvem, inicializa com localData
-                void supabase.from('app_store').upsert({ key, value: localData });
-                return localData;
-            }
-        } catch(e) {
-            console.error(`Erro buscando ${key} da nuvem:`, e);
-        }
-        return localData;
+    const loadSafe = async <T,>(key: string, defaultValue: T) => {
+      const res = await loadFromCloud<T>(key, defaultValue);
+      if (
+        res.fromCloud &&
+        res.cloudMissing &&
+        res.data !== undefined &&
+        res.data !== null &&
+        (Array.isArray(res.data) ? res.data.length > 0 : true)
+      ) {
+        await saveToCloud(key, res.data);
+      }
+      return res;
     };
 
     const initializeDataSystem = async () => {
         // Carrega o histórico de importações primeiro para validação de lotes
-        const loadedImportHistory = await loadSafe("db_importHistory", []);
+        const historyRes = await loadSafe("db_importHistory", [] as ImportHistoryRecord[]);
+        const loadedImportHistory = Array.isArray(historyRes.data) ? historyRes.data : [];
         setImportHistory(loadedImportHistory);
         initialValuesRef.current["db_importHistory"] = JSON.stringify(loadedImportHistory);
 
-        const validHistoryIds = new Set((loadedImportHistory || []).map((h: any) => h.id));
-        const hasFechamentoImport = (loadedImportHistory || []).some((h: any) => h.module === 'fechamento');
+        const validHistoryIds = new Set(loadedImportHistory.map((h: any) => h.id));
+        const hasFechamentoImport = loadedImportHistory.some((h: any) => h.module === 'fechamento');
 
-        const loadedMonitoring = await loadSafe("db_monitoringData", []);
+        const monitoringRes = await loadSafe("db_monitoringData", [] as MonitoringRecord[]);
+        const loadedMonitoring = Array.isArray(monitoringRes.data) ? monitoringRes.data : [];
         setMonitoringData(loadedMonitoring);
         initialValuesRef.current["db_monitoringData"] = JSON.stringify(loadedMonitoring);
 
-        const loadedFechamento = await loadSafe("db_fechamentoData", []);
-        // Se não há importação de fechamento no histórico, deve ficar rigorosamente zerado.
+        const fechamentoRes = await loadSafe("db_fechamentoData", [] as FechamentoRecord[]);
+        const loadedFechamento = Array.isArray(fechamentoRes.data) ? fechamentoRes.data : [];
+        // Se não há importação de fechamento no histórico (confirmado pela nuvem), permanece zerado.
         let sanitizedFechamento: FechamentoRecord[] = [];
-        if (hasFechamentoImport && Array.isArray(loadedFechamento)) {
+        if (!historyRes.fromCloud) {
+            sanitizedFechamento = loadedFechamento;
+        } else if (hasFechamentoImport) {
             sanitizedFechamento = loadedFechamento.filter((r: any) => r.import_id && validHistoryIds.has(r.import_id));
-        }
-
-        // Se havia dados órfãos/fantasmas em fechamentoData, limpa do storage e do Supabase
-        if (!Array.isArray(loadedFechamento) || sanitizedFechamento.length !== loadedFechamento.length) {
-            try { localStorage.setItem("db_fechamentoData", JSON.stringify(sanitizedFechamento)); } catch(e) {}
-            void supabase.from('app_store').upsert({ key: "db_fechamentoData", value: sanitizedFechamento });
+        } else if (fechamentoRes.fromCloud && loadedFechamento.length > 0) {
+            await saveToCloud("db_fechamentoData", []);
         }
 
         setFechamentoData(sanitizedFechamento);
         initialValuesRef.current["db_fechamentoData"] = JSON.stringify(sanitizedFechamento);
 
-        const loadedAttendance = await loadSafe("db_attendanceData", []);
+        const attendanceRes = await loadSafe("db_attendanceData", [] as AttendanceRecord[]);
+        const loadedAttendance = Array.isArray(attendanceRes.data) ? attendanceRes.data : [];
         setAttendanceData(loadedAttendance);
         initialValuesRef.current["db_attendanceData"] = JSON.stringify(loadedAttendance);
 
-        const loadedRma = await loadSafe("db_rmaData", []);
+        const rmaRes = await loadSafe("db_rmaData", [] as RmaRecord[]);
+        const loadedRma = Array.isArray(rmaRes.data) ? rmaRes.data : [];
         setRmaData(loadedRma);
         initialValuesRef.current["db_rmaData"] = JSON.stringify(loadedRma);
 
-        const loadedScheduling = await loadSafe("db_scheduling", []);
+        const schedulingRes = await loadSafe("db_scheduling", [] as SchedulingRecord[]);
+        const loadedScheduling = Array.isArray(schedulingRes.data) ? schedulingRes.data : [];
         setSchedulingData(loadedScheduling);
         initialValuesRef.current["db_scheduling"] = JSON.stringify(loadedScheduling);
 
-        const loadedProductsBase = await loadSafe("db_products_base", []);
+        const productsBaseRes = await loadSafe("db_products_base", [] as ProductBaseRecord[]);
+        const loadedProductsBase = Array.isArray(productsBaseRes.data) ? productsBaseRes.data : [];
         setProductsBase(loadedProductsBase);
         initialValuesRef.current["db_products_base"] = JSON.stringify(loadedProductsBase);
 
-        const loadedProductionEntries = await loadSafe("db_production_entries", []);
+        const productionRes = await loadSafe("db_production_entries", [] as ProductionEntry[]);
+        const loadedProductionEntries = Array.isArray(productionRes.data) ? productionRes.data : [];
         setProductionEntries(loadedProductionEntries);
         initialValuesRef.current["db_production_entries"] = JSON.stringify(loadedProductionEntries);
 
-        const hasEntradasImport = (loadedImportHistory || []).some((h: any) => h.module === 'entradas_setor');
-        const loadedEntradas = await loadSafe("db_entradasSetor", []);
+        const hasEntradasImport = loadedImportHistory.some((h: any) => h.module === 'entradas_setor');
+        const entradasRes = await loadSafe("db_entradasSetor", [] as EntradaSetorRecord[]);
+        const loadedEntradas = Array.isArray(entradasRes.data) ? entradasRes.data : [];
         let sanitizedEntradas: EntradaSetorRecord[] = [];
-        if (hasEntradasImport && Array.isArray(loadedEntradas)) {
+        if (!historyRes.fromCloud) {
+            sanitizedEntradas = loadedEntradas;
+        } else if (hasEntradasImport) {
             sanitizedEntradas = loadedEntradas.filter((r: any) => r.import_id && validHistoryIds.has(r.import_id));
-        }
-
-        if (!Array.isArray(loadedEntradas) || sanitizedEntradas.length !== loadedEntradas.length) {
-            try { localStorage.setItem("db_entradasSetor", JSON.stringify(sanitizedEntradas)); } catch(e) {}
-            void supabase.from('app_store').upsert({ key: "db_entradasSetor", value: sanitizedEntradas });
+        } else if (entradasRes.fromCloud && loadedEntradas.length > 0) {
+            await saveToCloud("db_entradasSetor", []);
         }
 
         setEntradasSetorData(sanitizedEntradas);
         initialValuesRef.current["db_entradasSetor"] = JSON.stringify(sanitizedEntradas);
 
-        const loadedSaidas = await loadSafe("db_saidasSetor", []);
+        const saidasRes = await loadSafe("db_saidasSetor", [] as SaidaSetorRecord[]);
+        const loadedSaidas = Array.isArray(saidasRes.data) ? saidasRes.data : [];
         setSaidasSetorData(loadedSaidas);
         initialValuesRef.current["db_saidasSetor"] = JSON.stringify(loadedSaidas);
 
-        const loadedAnnouncements = await loadSafe("db_announcements", []);
+        const announcementsRes = await loadSafe("db_announcements", [] as Announcement[]);
+        const loadedAnnouncements = Array.isArray(announcementsRes.data) ? announcementsRes.data : [];
         setAnnouncements(loadedAnnouncements);
         initialValuesRef.current["db_announcements"] = JSON.stringify(loadedAnnouncements);
 
-        const loadedTechnicians = await loadSafe("db_technicians", []);
+        const techniciansRes = await loadSafe("db_technicians", [] as TechnicianConfig[]);
+        const loadedTechnicians = Array.isArray(techniciansRes.data) ? techniciansRes.data : [];
         setTechnicians(loadedTechnicians);
         initialValuesRef.current["db_technicians"] = JSON.stringify(loadedTechnicians);
 
@@ -370,12 +338,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
           active: true, 
           permissions: [] 
         }];
-        const loadedUsers = await loadSafe("db_users", defaultUsers);
+        const usersRes = await loadSafe("db_users", defaultUsers as UserConfig[]);
+        const loadedUsers = Array.isArray(usersRes.data) ? usersRes.data : defaultUsers;
         setUsers(loadedUsers);
         initialValuesRef.current["db_users"] = JSON.stringify(loadedUsers);
 
         // Injeta TESTE COLABORADOR 1 se lista vier vazia
-        const loadedAuditors = await loadSafe("db_auditors", []);
+        const auditorsRes = await loadSafe("db_auditors", [] as AuditorConfig[]);
+        const loadedAuditors = Array.isArray(auditorsRes.data) ? [...auditorsRes.data] : [];
         if (loadedAuditors.length === 0) {
             loadedAuditors.push({
                 id: "colab-teste-1", 
@@ -480,26 +450,108 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
 
 
-  // Sincronizadores Dinâmicos para a Nuvem Supabase
+  // Sincronizadores Dinâmicos para a Nuvem Supabase (suporta lotes automáticos sem estourar timeout/localStorage)
   const saveSafe = async (key: string, value: any) => {
-      if(!isLoaded) return;
+      if (!isLoaded) return;
       const strValue = JSON.stringify(value);
       if (strValue === initialValuesRef.current[key]) {
           return;
       }
-      initialValuesRef.current[key] = strValue;
 
-      try {
-          localStorage.setItem(key, strValue);
-      } catch (localErr) {
-          console.warn(`[saveSafe] localStorage cheio para ${key}. Salvando apenas na nuvem.`);
+      const res = await saveToCloud(key, value);
+      if (res.ok) {
+          initialValuesRef.current[key] = strValue;
+      } else {
+          console.error(`[saveSafe] Erro salvando ${key} na nuvem:`, res.error);
+      }
+  };
+
+  type BatchKey = "db_monitoringData" | "db_fechamentoData" | "db_attendanceData" | "db_rmaData" | "db_scheduling" | "db_products_base" | "db_entradasSetor" | "db_saidasSetor";
+
+  const getDatasetEntry = (moduleKey: BatchKey): { current: any[]; setter: (v: any) => void } => {
+      switch (moduleKey) {
+          case "db_monitoringData": return { current: monitoringData, setter: setMonitoringData };
+          case "db_fechamentoData": return { current: fechamentoData, setter: setFechamentoData };
+          case "db_attendanceData": return { current: attendanceData, setter: setAttendanceData };
+          case "db_rmaData": return { current: rmaData, setter: setRmaData };
+          case "db_scheduling": return { current: schedulingData, setter: setSchedulingData };
+          case "db_products_base": return { current: productsBase, setter: setProductsBase };
+          case "db_entradasSetor": return { current: entradasSetorData, setter: setEntradasSetorData };
+          case "db_saidasSetor": return { current: saidasSetorData, setter: setSaidasSetorData };
+      }
+  };
+
+  const commitImportBatch: DataContextType["commitImportBatch"] = async ({ moduleKey, historyEntry, rows, onProgress }) => {
+      const { current, setter } = getDatasetEntry(moduleKey);
+      const nextRows = [...rows, ...(Array.isArray(current) ? current : [])];
+
+      // 1. Grava primeiro os registros da importação e confirma persistência na nuvem
+      const dataRes = await saveToCloud(moduleKey, nextRows, onProgress);
+      if (!dataRes.ok) {
+          return { ok: false, error: dataRes.error || "Falha ao gravar registros no banco de dados." };
       }
 
-      try {
-          await supabase.from('app_store').upsert({ key, value });
-      } catch (cloudErr) {
-          console.error(`[saveSafe] Erro salvando ${key} na nuvem:`, cloudErr);
+      // 2. Só registra no histórico após os dados estarem salvos no banco
+      const nextHistory = [historyEntry, ...(Array.isArray(importHistory) ? importHistory : [])];
+      const historyRes = await saveToCloud("db_importHistory", nextHistory);
+      if (!historyRes.ok) {
+          return { ok: false, error: historyRes.error || "Falha ao registrar histórico da importação." };
       }
+
+      initialValuesRef.current[moduleKey] = JSON.stringify(nextRows);
+      initialValuesRef.current["db_importHistory"] = JSON.stringify(nextHistory);
+      setter(nextRows);
+      setImportHistory(nextHistory);
+      return { ok: true };
+  };
+
+  const deleteImportBatch: DataContextType["deleteImportBatch"] = async (importId) => {
+      const targetKeys: BatchKey[] = [
+          "db_monitoringData",
+          "db_fechamentoData",
+          "db_attendanceData",
+          "db_scheduling",
+          "db_products_base",
+          "db_entradasSetor",
+          "db_saidasSetor",
+      ];
+
+      for (const key of targetKeys) {
+          const { current, setter } = getDatasetEntry(key);
+          const arr = Array.isArray(current) ? current : [];
+          const filtered = arr.filter((r: any) => r.import_id !== importId);
+          if (filtered.length !== arr.length) {
+              const saveRes = await saveToCloud(key, filtered);
+              if (!saveRes.ok) {
+                  return { ok: false, error: saveRes.error || `Falha ao limpar registros em ${key}.` };
+              }
+              initialValuesRef.current[key] = JSON.stringify(filtered);
+              setter(filtered);
+          }
+      }
+
+      const nextHistory = (Array.isArray(importHistory) ? importHistory : []).filter((h) => h.id !== importId);
+
+      if (!nextHistory.some((h) => h.module === "fechamento")) {
+          const clearRes = await saveToCloud("db_fechamentoData", []);
+          if (!clearRes.ok) return { ok: false, error: clearRes.error || "Falha ao limpar Fechamento Mês." };
+          initialValuesRef.current["db_fechamentoData"] = "[]";
+          setFechamentoData([]);
+      }
+      if (!nextHistory.some((h) => h.module === "entradas_setor")) {
+          const clearRes = await saveToCloud("db_entradasSetor", []);
+          if (!clearRes.ok) return { ok: false, error: clearRes.error || "Falha ao limpar Entradas no Setor." };
+          initialValuesRef.current["db_entradasSetor"] = "[]";
+          setEntradasSetorData([]);
+      }
+
+      const historyRes = await saveToCloud("db_importHistory", nextHistory);
+      if (!historyRes.ok) {
+          return { ok: false, error: historyRes.error || "Falha ao atualizar histórico de importações." };
+      }
+      initialValuesRef.current["db_importHistory"] = JSON.stringify(nextHistory);
+      setImportHistory(nextHistory);
+      return { ok: true };
   };
 
   useEffect(() => { saveSafe("db_monitoringData", monitoringData); }, [monitoringData, isLoaded]);
@@ -609,27 +661,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
     const fetchLatestProductionEntries = async () => {
       try {
-        const { data, error } = await supabase
-          .from("app_store")
-          .select("value")
-          .eq("key", "db_production_entries")
-          .maybeSingle();
+        const res = await loadFromCloud<ProductionEntry[]>("db_production_entries", []);
+        if (!res.fromCloud || !Array.isArray(res.data)) return;
 
-        if (error || !data || data.value === null) return;
-
-        const parsed: ProductionEntry[] = typeof data.value === "string"
-          ? JSON.parse(data.value)
-          : data.value;
-
-        if (Array.isArray(parsed)) {
-          const strParsed = JSON.stringify(parsed);
-          if (strParsed !== initialValuesRef.current["db_production_entries"]) {
-            initialValuesRef.current["db_production_entries"] = strParsed;
-            try {
-              localStorage.setItem("db_production_entries", strParsed);
-            } catch (_) {}
-            setProductionEntries(parsed);
-          }
+        const strParsed = JSON.stringify(res.data);
+        if (strParsed !== initialValuesRef.current["db_production_entries"]) {
+          initialValuesRef.current["db_production_entries"] = strParsed;
+          setProductionEntries(res.data);
         }
       } catch (err) {
         console.warn("[Production Sync] Erro no polling de produções:", err);
@@ -687,6 +725,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       productionEntries, setProductionEntries, addProductionEntry, deleteProductionEntry, updateProductionEntry,
       entradasSetorData, setEntradasSetorData,
       saidasSetorData, setSaidasSetorData,
+      commitImportBatch, deleteImportBatch,
       announcements, setAnnouncements, addAnnouncement, updateAnnouncement, deleteAnnouncement, markAnnouncementAsRead,
       users, setUsers,
       technicians, setTechnicians,
