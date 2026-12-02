@@ -1175,7 +1175,7 @@ export default function FechamentoPage() {
                 <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 flex items-center justify-center text-emerald-600 dark:text-emerald-400 transition-colors">
                    <CheckCircle className="w-6 h-6" />
                 </div>
-                <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest whitespace-nowrap">Movimentados (Recuperados)</h3>
+                <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest whitespace-nowrap">Movimentados <br></br>(Recuperados)</h3>
               </div>
               <div className="flex justify-between items-end">
                 <div className="text-4xl font-black text-slate-800 dark:text-slate-100 font-headline tracking-tighter">
