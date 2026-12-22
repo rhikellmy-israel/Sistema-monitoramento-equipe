@@ -126,9 +126,35 @@ export const FONT_MODELS = [
   "FONTE 12V 0.6A",
   "FONTE 9V 0.85A",
   "FONTE 9V 0.6A",
+  "FONTE 5V 2.0A",
 ] as const;
 
 export type FontModelName = typeof FONT_MODELS[number];
+
+export const EXTRA_ACTIVITIES_CONFIG = [
+  { key: "Sucata", label: "Sucata", shortLabel: "Sucata", points: 30 },
+  { key: "Conserto Minas", label: "Conserto Minas", shortLabel: "Minas", points: 30 },
+  { key: "RMA", label: "RMA", shortLabel: "RMA", points: 40 },
+  { key: "AMARELADOS", label: "AMARELADOS", shortLabel: "Amarelados", points: 30 },
+  { key: "ORGANIZAÇÃO (5S)", label: "ORGANIZAÇÃO (5S)", shortLabel: "Org. (5S)", points: 15 },
+] as const;
+
+export function getExtraActivityPoints(activity: string): number {
+  const found = EXTRA_ACTIVITIES_CONFIG.find((c) => c.key === activity);
+  return found ? found.points : 0;
+}
+
+export function calculateExtraActivitiesScore(activities?: string[]): number {
+  if (!activities || activities.length === 0) return 0;
+  return activities.reduce((sum, act) => sum + getExtraActivityPoints(act), 0);
+}
+
+/** Normaliza nome de fonte aleatória em caixa alta, removendo caracteres inválidos. */
+export function sanitizeRandomFontName(raw: string): string {
+  return raw
+    .toUpperCase()
+    .replace(/[^A-ZÀÁÂÃÄÅÈÉÊËÌÍÎÏÒÓÔÕÖÙÚÛÜÇÑ0-9\s.,/()\-]/g, "");
+}
 
 export const FONTE_DISCARD_REASONS = [
   "SUJA",
@@ -161,7 +187,7 @@ export interface ProductionEntry {
   fontes_descarte?: number;        // +0 pts (soma de descartadas)
   tipo_relatorio?: "equipamentos" | "fontes";
   fontes_modelos?: Record<string, FonteModelData>;
-  atividades_extras?: string[];    // Sucata, Conserto Minas, RMA
+  atividades_extras?: string[];    // Sucata, Conserto Minas, RMA, AMARELADOS, ORGANIZAÇÃO (5S)
   atividades: string[];   // Labels selecionadas
   outros: string;         // Campo "Outros" texto livre
   created_at: string;

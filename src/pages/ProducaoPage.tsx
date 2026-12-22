@@ -24,7 +24,7 @@ import {
 import { motion, AnimatePresence } from "motion/react";
 import { cn } from "../lib/utils";
 import { useData } from "../context/DataContext";
-import { ProductionEntry, FONT_MODELS, FONTE_DISCARD_REASONS, FonteDiscardReason, FonteModelData } from "../types";
+import { ProductionEntry, FONT_MODELS, FONTE_DISCARD_REASONS, FonteDiscardReason, FonteModelData, EXTRA_ACTIVITIES_CONFIG, calculateExtraActivitiesScore, getExtraActivityPoints, sanitizeRandomFontName } from "../types";
 import DateFilter from "../components/DateFilter";
 import Pagination from "../components/Pagination";
 import { DateFilterMode, isDateMatch, formatToBR, normalizeDateToISO } from "../lib/dateUtils";
@@ -329,9 +329,9 @@ export default function ProducaoPage() {
       const rApr = Number(randomFontInputs.aprovadas) || 0;
       const rDesc = Number(randomFontInputs.descartadas) || 0;
       if (rApr > 0 || rDesc > 0) {
-        const trimmedName = randomFontModelName.trim();
+        const trimmedName = sanitizeRandomFontName(randomFontModelName).trim().replace(/\s+/g, " ");
         if (!trimmedName) {
-          setFormError("Informe o nome/modelo da fonte no campo 'Fontes Aleatórias'.");
+          setFormError("Informe o nome/modelo da fonte (somente letras maiúsculas e caracteres válidos) no campo 'Fontes Aleatórias'.");
           setIsSubmitting(false);
           return;
         }
@@ -744,12 +744,8 @@ export default function ProducaoPage() {
                       <Sparkles className="w-3.5 h-3.5 inline mr-1.5 -mt-0.5 text-brand-orange" />
                       Atividades Extras do Dia
                     </label>
-                    <div className="grid grid-cols-3 gap-3">
-                      {[
-                        { key: "Sucata", label: "Sucata", pts: "+30 pts" },
-                        { key: "Conserto Minas", label: "Conserto Minas", pts: "+30 pts" },
-                        { key: "RMA", label: "RMA", pts: "+40 pts" }
-                      ].map((act) => {
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                      {EXTRA_ACTIVITIES_CONFIG.map((act) => {
                         const isSelected = selectedExtraActivities.includes(act.key);
                         return (
                           <button
@@ -767,9 +763,9 @@ export default function ProducaoPage() {
                                 : "bg-slate-50/70 dark:bg-[#132247] border-slate-200 dark:border-[#1e3264] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1a2e5c]"
                             )}
                           >
-                            <span className="text-xs font-black">{act.label}</span>
+                            <span className="text-xs font-black leading-tight">{act.label}</span>
                             <span className={cn("text-[9px] font-bold mt-1 px-1.5 py-0.5 rounded", isSelected ? "bg-white/20 text-white" : "bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300")}>
-                              {act.pts}
+                              +{act.points} pts
                             </span>
                           </button>
                         );
@@ -971,8 +967,9 @@ export default function ProducaoPage() {
                           <input
                             type="text"
                             placeholder="Ex: FONTE INTELBRAS 12V 1.0A"
+                            autoCapitalize="characters"
                             value={randomFontModelName}
-                            onChange={(e) => setRandomFontModelName(e.target.value)}
+                            onChange={(e) => setRandomFontModelName(sanitizeRandomFontName(e.target.value))}
                             className="w-full bg-white dark:bg-[#0b142b] border border-indigo-200 dark:border-[#1e3264] px-3 py-2 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-400 uppercase"
                           />
                         </div>
@@ -1160,11 +1157,7 @@ export default function ProducaoPage() {
                 let dayPoints = (Number(entry.limpos) || 0) * 3 + (Number(entry.testados) || 0) * 1;
                 dayPoints += manutEquipVal * 3 + manutEscadaVal * 10;
                 dayPoints += fontesAprovadasVal * 0.5;
-                extraActivities.forEach(act => {
-                  if (act === "Sucata") dayPoints += 30;
-                  if (act === "Conserto Minas") dayPoints += 30;
-                  if (act === "RMA") dayPoints += 40;
-                });
+                dayPoints += calculateExtraActivitiesScore(extraActivities);
                 dayPoints = Math.round(dayPoints * 100) / 100;
 
                 return (
@@ -1263,7 +1256,9 @@ export default function ProducaoPage() {
                                 return (
                                   <div key={mName} className="text-[10px] py-1 border-b border-slate-100 dark:border-[#1e3264] last:border-0">
                                     <div className="flex justify-between items-center">
-                                      <span className="font-bold text-slate-700 dark:text-slate-200">{mName}</span>
+                                      <span className="font-bold text-slate-700 dark:text-slate-200">
+                                        {mVals?.isCustom ? String(mVals?.customName || mName).toUpperCase() : mName}
+                                      </span>
                                       <div className="flex gap-2 font-black">
                                         {Number(mVals?.aprovadas) > 0 && <span className="text-emerald-600 dark:text-emerald-400">+{mVals.aprovadas} apr</span>}
                                         {Number(mVals?.descartadas) > 0 && <span className="text-rose-600 dark:text-rose-400">{mVals.descartadas} desc</span>}
@@ -1307,14 +1302,12 @@ export default function ProducaoPage() {
                           <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-2">Extras (+PTS)</p>
                           <div className="flex flex-wrap gap-1.5">
                             {extraActivities.map((act, i) => {
-                              let ptsLabel = "";
-                              if (act === "Sucata") ptsLabel = "+30 pts";
-                              if (act === "Conserto Minas") ptsLabel = "+30 pts";
-                              if (act === "RMA") ptsLabel = "+40 pts";
+                              const pts = getExtraActivityPoints(act);
+                              const ptsLabel = pts > 0 ? `+${pts} pts` : "";
                               return (
                                 <span key={i} className="inline-flex items-center gap-1 px-2 py-1 bg-indigo-600 text-white rounded-lg text-[10px] font-bold shadow-sm shadow-indigo-600/10">
                                   <Sparkles className="w-2.5 h-2.5 text-brand-orange animate-pulse" />
-                                  {act} ({ptsLabel})
+                                  {act}{ptsLabel ? ` (${ptsLabel})` : ""}
                                 </span>
                               );
                             })}
@@ -1398,12 +1391,8 @@ export default function ProducaoPage() {
                   </div>
                   <div>
                     <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-2">Atividades Extras</label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {[
-                        { key: "Sucata", label: "Sucata" },
-                        { key: "Conserto Minas", label: "Minas" },
-                        { key: "RMA", label: "RMA" }
-                      ].map((act) => {
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {EXTRA_ACTIVITIES_CONFIG.map((act) => {
                         const isSelected = editExtraActivities.includes(act.key);
                         return (
                           <button
@@ -1415,13 +1404,13 @@ export default function ProducaoPage() {
                               );
                             }}
                             className={cn(
-                              "py-2 px-1 rounded-xl border text-[11px] font-black transition-all cursor-pointer select-none text-center",
+                              "py-2 px-1.5 rounded-xl border text-[11px] font-black transition-all cursor-pointer select-none text-center",
                               isSelected
                                 ? "bg-indigo-600 border-indigo-600 text-white shadow-sm"
                                 : "bg-slate-50 dark:bg-[#132247] border-slate-200 dark:border-[#1e3264] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1a2e5c]"
                             )}
                           >
-                            {act.label}
+                            {act.shortLabel}
                           </button>
                         );
                       })}

@@ -447,15 +447,16 @@ export default function FechamentoPage() {
         Object.entries(modelos).forEach(([modelName, vals]: [string, any]) => {
           const cleanModel = modelName.trim().toUpperCase().replace(/\s+/g, ' ');
           const isStandard = FONT_MODELS.some(m => m.toUpperCase().replace(/\s+/g, ' ') === cleanModel);
+          const customDisplayName = String(vals?.customName || modelName).trim().toUpperCase().replace(/\s+/g, ' ');
           const canon = isStandard
             ? (FONT_MODELS.find(m => m.toUpperCase().replace(/\s+/g, ' ') === cleanModel) || modelName)
-            : (vals?.customName || modelName);
+            : customDisplayName;
 
           if (!statsByModel[canon]) {
             statsByModel[canon] = {
               model: canon,
               isCustom: !isStandard,
-              customName: vals?.customName || modelName,
+              customName: isStandard ? undefined : customDisplayName,
               aprovadas: 0,
               descartadas: 0,
               testadas: 0,

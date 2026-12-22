@@ -395,7 +395,7 @@ const ReportFontesModelos = forwardRef<HTMLDivElement, ReportFontesModelosProps>
                         {/* Nome do Modelo */}
                         <td style={{ padding: '11px 18px', fontWeight: 700, color: '#1E293B' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                            <span>{item.customName || item.model}</span>
+                            <span>{item.isCustom ? (item.customName || item.model).toUpperCase() : (item.customName || item.model)}</span>
                             {item.isCustom && (
                               <span
                                 style={{

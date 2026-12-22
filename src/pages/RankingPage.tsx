@@ -17,6 +17,7 @@ import {
 import { motion, AnimatePresence } from "motion/react";
 import { cn } from "../lib/utils";
 import { useData } from "../context/DataContext";
+import { calculateExtraActivitiesScore } from "../types";
 import DateFilter from "../components/DateFilter";
 import { DateFilterMode, isDateMatch, normalizeDateToISO } from "../lib/dateUtils";
 import AnimatedCounter from "../components/AnimatedCounter";
@@ -242,12 +243,7 @@ export default function RankingPage() {
         stat.fontesAprovadas += (Number(r.fontes_aprovadas) || 0);
         stat.fontesDescarte += (Number(r.fontes_descarte) || 0);
         
-        let extraScore = 0;
-        const extras = r.atividades_extras || [];
-        if (extras.includes("Sucata")) extraScore += 30;
-        if (extras.includes("Conserto Minas")) extraScore += 30;
-        if (extras.includes("RMA")) extraScore += 40;
-        stat.extraActivitiesScore += extraScore;
+        stat.extraActivitiesScore += calculateExtraActivitiesScore(r.atividades_extras);
     });
 
     // 3. Calculate Final Score — Nova Lógica de Pontuação

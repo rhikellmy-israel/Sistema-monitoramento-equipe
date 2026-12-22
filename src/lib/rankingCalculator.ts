@@ -1,6 +1,6 @@
 import { normalizeDisplayName } from "./nameAliasMap";
 import { isDateMatch, normalizeDateToISO, DateFilterMode } from "./dateUtils";
-import { ProductionEntry, AttendanceRecord } from "../types";
+import { ProductionEntry, AttendanceRecord, calculateExtraActivitiesScore } from "../types";
 
 export interface OfficialRankingItem {
   id: string;
@@ -295,12 +295,7 @@ export function calculateOfficialRanking(params: {
     stat.fontesAprovadas += Number(r.fontes_aprovadas) || 0;
     stat.fontesDescarte += Number(r.fontes_descarte) || 0;
 
-    let extraScore = 0;
-    const extras = r.atividades_extras || [];
-    if (extras.includes("Sucata")) extraScore += 30;
-    if (extras.includes("Conserto Minas")) extraScore += 30;
-    if (extras.includes("RMA")) extraScore += 40;
-    stat.extraActivitiesScore += extraScore;
+    stat.extraActivitiesScore += calculateExtraActivitiesScore(r.atividades_extras);
   });
 
   // 3. Final score calculation
