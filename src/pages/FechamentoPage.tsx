@@ -1751,6 +1751,7 @@ export default function FechamentoPage() {
             ref={reportGeralRef}
             kpis={kpis}
             top5Equipamentos={equipamentosPorModelo.slice(0, 5)}
+            fontesPorModelo={fontesModelosStats.modelStatsList}
             periodoLabel={periodoLabel}
             dataGeracao={dataGeracao}
           />

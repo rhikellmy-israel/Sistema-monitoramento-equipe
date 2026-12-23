@@ -1,5 +1,14 @@
 import React, { forwardRef } from 'react';
 
+interface ReportFontModelSummary {
+  model: string;
+  isCustom?: boolean;
+  customName?: string;
+  testadas: number;
+  aprovadas: number;
+  descartadas: number;
+}
+
 interface ReportVisaoGeralProps {
   kpis: {
     total: number;
@@ -10,17 +19,38 @@ interface ReportVisaoGeralProps {
     totalFontesDescartadas: number;
   };
   top5Equipamentos: Array<{ name: string; count: number }>;
+  fontesPorModelo?: ReportFontModelSummary[];
   periodoLabel: string;
   dataGeracao: string;
 }
 
 const ReportVisaoGeral = forwardRef<HTMLDivElement, ReportVisaoGeralProps>(
-  ({ kpis, top5Equipamentos, periodoLabel, dataGeracao }, ref) => {
+  ({ kpis, top5Equipamentos, fontesPorModelo = [], periodoLabel, dataGeracao }, ref) => {
     const taxaComodato = kpis.total > 0 ? ((kpis.comodato / kpis.total) * 100) : 0;
     const fontesAprovadas = kpis.totalFontesAprovadas ?? (kpis.totalFontesTestadas - kpis.totalFontesDescartadas);
+    const taxaFontesAprovadas = kpis.totalFontesTestadas > 0
+      ? ((fontesAprovadas / kpis.totalFontesTestadas) * 100)
+      : 0;
     const taxaFontesDescartadas = kpis.totalFontesTestadas > 0
       ? ((kpis.totalFontesDescartadas / kpis.totalFontesTestadas) * 100)
       : 0;
+
+    const fontesOrdenadas = [...fontesPorModelo]
+      .filter(item => item.testadas > 0)
+      .sort((a, b) => b.testadas - a.testadas);
+    const maxFontesVisible = 6;
+    const fontesVisiveis = fontesOrdenadas.slice(0, maxFontesVisible);
+    const fontesRestantes = fontesOrdenadas.slice(maxFontesVisible);
+    const outrosResumo = fontesRestantes.length > 0
+      ? fontesRestantes.reduce(
+          (acc, item) => ({
+            testadas: acc.testadas + item.testadas,
+            aprovadas: acc.aprovadas + item.aprovadas,
+            descartadas: acc.descartadas + item.descartadas,
+          }),
+          { testadas: 0, aprovadas: 0, descartadas: 0 }
+        )
+      : null;
 
     const maxCount = top5Equipamentos.length > 0 ? Math.max(...top5Equipamentos.map(e => e.count)) : 1;
     const barColors = ['#2563EB', '#3B82F6', '#60A5FA', '#93C5FD', '#BFDBFE'];
@@ -205,13 +235,13 @@ const ReportVisaoGeral = forwardRef<HTMLDivElement, ReportVisaoGeralProps>(
           />
         </div>
 
-        {/* ===== BOTTOM SECTION: Chart + Highlights ===== */}
+        {/* ===== BOTTOM SECTION: Chart + Fontes Testadas ===== */}
         <div style={{
           padding: '0 48px 40px',
           display: 'grid',
-          gridTemplateColumns: '1.6fr 1fr',
+          gridTemplateColumns: '1.45fr 1.1fr',
           gap: '24px',
-          alignItems: 'start',
+          alignItems: 'stretch',
         }}>
           {/* Top 5 Chart */}
           <div style={{
@@ -285,48 +315,195 @@ const ReportVisaoGeral = forwardRef<HTMLDivElement, ReportVisaoGeralProps>(
             </div>
           </div>
 
-          {/* Destaques do Período */}
+          {/* Informativo de Fontes Testadas */}
           <div style={{
-            background: 'linear-gradient(135deg, #EFF6FF 0%, #F0F9FF 100%)',
+            background: 'linear-gradient(135deg, #EFF6FF 0%, #F8FAFC 100%)',
             border: '1px solid #BFDBFE',
             borderRadius: '20px',
-            padding: '28px 28px',
+            padding: '24px 26px',
+            display: 'flex',
+            flexDirection: 'column',
           }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '24px' }}>
-              <div style={{
-                width: '36px', height: '36px', borderRadius: '10px',
-                backgroundColor: '#2563EB', display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-                </svg>
+            {/* Cabeçalho */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '16px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <div style={{
+                  width: '36px', height: '36px', borderRadius: '10px',
+                  backgroundColor: '#2563EB', color: '#FFFFFF',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  flexShrink: 0,
+                }}>
+                  <MonitorIcon size={18} />
+                </div>
+                <div>
+                  <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#1E293B', margin: 0, textTransform: 'uppercase', letterSpacing: '0.5px', lineHeight: '1.2' }}>
+                    Fontes Testadas
+                  </h3>
+                  <p style={{ fontSize: '11px', fontWeight: 500, color: '#64748B', margin: '2px 0 0 0' }}>
+                    Detalhamento por modelo no período
+                  </p>
+                </div>
               </div>
-              <h3 style={{ fontSize: '15px', fontWeight: 800, color: '#1E293B', margin: 0, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                Destaques do Período
-              </h3>
+              <div style={{
+                backgroundColor: '#2563EB',
+                color: '#FFFFFF',
+                borderRadius: '10px',
+                padding: '6px 12px',
+                textAlign: 'center',
+                flexShrink: 0,
+              }}>
+                <div style={{ fontSize: '16px', fontWeight: 900, lineHeight: '1' }}>
+                  {kpis.totalFontesTestadas.toLocaleString('pt-BR')}
+                </div>
+                <div style={{ fontSize: '9px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', opacity: 0.9, marginTop: '2px' }}>
+                  Total
+                </div>
+              </div>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-              <HighlightItem
-                icon={<BoxIcon size={16} />}
-                iconBg="#4F46E5"
-                text={<>Total de movimentações<br /><strong style={{ fontSize: '18px', color: '#1E293B' }}>{kpis.total.toLocaleString('pt-BR')} equipamentos</strong></>}
-              />
-              <HighlightItem
-                icon={<CheckIcon size={16} />}
-                iconBg="#059669"
-                text={<>Aprovados em comodato<br /><strong style={{ fontSize: '18px', color: '#1E293B' }}>{taxaComodato.toFixed(1)}% do total movimentado</strong></>}
-              />
-              <HighlightItem
-                icon={<MonitorIcon size={16} />}
-                iconBg="#2563EB"
-                text={<>Fontes testadas<br /><strong style={{ fontSize: '18px', color: '#1E293B' }}>{kpis.totalFontesTestadas.toLocaleString('pt-BR')} unidades</strong></>}
-              />
-              <HighlightItem
-                icon={<TrashIcon size={16} />}
-                iconBg="#DC2626"
-                text={<>Fontes descartadas<br /><strong style={{ fontSize: '18px', color: '#1E293B' }}>{taxaFontesDescartadas.toFixed(1)}% em relação às fontes boas</strong></>}
-              />
+            {/* Resumo Aprovadas x Descartadas */}
+            <div style={{
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #DBEAFE',
+              borderRadius: '12px',
+              padding: '12px 14px',
+              marginBottom: '14px',
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', gap: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ width: '8px', height: '8px', borderRadius: '999px', backgroundColor: '#10B981', display: 'inline-block' }} />
+                  <span style={{ fontSize: '11px', fontWeight: 700, color: '#475569' }}>Aprovadas:</span>
+                  <span style={{ fontSize: '12px', fontWeight: 900, color: '#059669' }}>
+                    {fontesAprovadas.toLocaleString('pt-BR')}
+                  </span>
+                  <span style={{ fontSize: '10px', fontWeight: 700, color: '#059669', backgroundColor: '#ECFDF5', padding: '1px 6px', borderRadius: '6px' }}>
+                    {taxaFontesAprovadas.toFixed(1)}%
+                  </span>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <span style={{ width: '8px', height: '8px', borderRadius: '999px', backgroundColor: '#EF4444', display: 'inline-block' }} />
+                  <span style={{ fontSize: '11px', fontWeight: 700, color: '#475569' }}>Desc.:</span>
+                  <span style={{ fontSize: '12px', fontWeight: 900, color: '#DC2626' }}>
+                    {kpis.totalFontesDescartadas.toLocaleString('pt-BR')}
+                  </span>
+                  <span style={{ fontSize: '10px', fontWeight: 700, color: '#DC2626', backgroundColor: '#FEF2F2', padding: '1px 6px', borderRadius: '6px' }}>
+                    {taxaFontesDescartadas.toFixed(1)}%
+                  </span>
+                </div>
+              </div>
+              <div style={{
+                width: '100%',
+                height: '8px',
+                borderRadius: '999px',
+                backgroundColor: '#E2E8F0',
+                overflow: 'hidden',
+                display: 'flex',
+              }}>
+                {kpis.totalFontesTestadas > 0 && (
+                  <>
+                    <div style={{ width: `${taxaFontesAprovadas}%`, height: '100%', backgroundColor: '#10B981' }} />
+                    <div style={{ width: `${taxaFontesDescartadas}%`, height: '100%', backgroundColor: '#EF4444' }} />
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Lista organizada por modelo */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
+              {fontesVisiveis.map((item, idx) => {
+                const label = item.customName || item.model;
+                const pctOfTotal = kpis.totalFontesTestadas > 0
+                  ? (item.testadas / kpis.totalFontesTestadas) * 100
+                  : 0;
+                return (
+                  <div key={`${label}-${idx}`} style={{
+                    backgroundColor: '#FFFFFF',
+                    border: '1px solid #E2E8F0',
+                    borderRadius: '10px',
+                    padding: '8px 12px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '10px',
+                  }}>
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        color: '#1E293B',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}>
+                        {label}
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '2px', fontSize: '10px', fontWeight: 700 }}>
+                        <span style={{ color: '#059669' }}>
+                          {item.aprovadas.toLocaleString('pt-BR')} apr.
+                        </span>
+                        <span style={{ color: '#CBD5E1' }}>•</span>
+                        <span style={{ color: item.descartadas > 0 ? '#DC2626' : '#94A3B8' }}>
+                          {item.descartadas.toLocaleString('pt-BR')} desc.
+                        </span>
+                      </div>
+                    </div>
+                    <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                      <div style={{ fontSize: '14px', fontWeight: 900, color: '#1E293B', lineHeight: '1.1' }}>
+                        {item.testadas.toLocaleString('pt-BR')}
+                      </div>
+                      <div style={{ fontSize: '10px', fontWeight: 600, color: '#64748B', marginTop: '1px' }}>
+                        {pctOfTotal.toFixed(1)}%
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {outrosResumo && (
+                <div style={{
+                  backgroundColor: '#F1F5F9',
+                  border: '1px dashed #CBD5E1',
+                  borderRadius: '10px',
+                  padding: '8px 12px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '10px',
+                }}>
+                  <div>
+                    <div style={{ fontSize: '11px', fontWeight: 700, color: '#475569' }}>
+                      Outros ({fontesRestantes.length} {fontesRestantes.length === 1 ? 'modelo' : 'modelos'})
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '2px', fontSize: '10px', fontWeight: 700 }}>
+                      <span style={{ color: '#059669' }}>{outrosResumo.aprovadas.toLocaleString('pt-BR')} apr.</span>
+                      <span style={{ color: '#CBD5E1' }}>•</span>
+                      <span style={{ color: outrosResumo.descartadas > 0 ? '#DC2626' : '#94A3B8' }}>
+                        {outrosResumo.descartadas.toLocaleString('pt-BR')} desc.
+                      </span>
+                    </div>
+                  </div>
+                  <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                    <div style={{ fontSize: '13px', fontWeight: 900, color: '#334155', lineHeight: '1.1' }}>
+                      {outrosResumo.testadas.toLocaleString('pt-BR')}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {fontesVisiveis.length === 0 && (
+                <div style={{
+                  backgroundColor: '#FFFFFF',
+                  border: '1px dashed #CBD5E1',
+                  borderRadius: '12px',
+                  padding: '28px 16px',
+                  textAlign: 'center',
+                  color: '#64748B',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                }}>
+                  Nenhuma fonte testada registrada no período.
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -447,30 +624,6 @@ function KPICard({ icon, label, value, badge, badgeColor, badgeBg, badgeBorder, 
     </div>
   );
 }
-
-function HighlightItem({ icon, iconBg, text }: { icon: React.ReactNode; iconBg: string; text: React.ReactNode }) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-      <div style={{
-        width: '28px',
-        height: '28px',
-        borderRadius: '8px',
-        backgroundColor: iconBg,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        flexShrink: 0,
-        marginTop: '2px',
-      }}>
-        {icon}
-      </div>
-      <div style={{ fontSize: '13px', fontWeight: 500, color: '#64748B', lineHeight: '1.5' }}>
-        {text}
-      </div>
-    </div>
-  );
-}
-
 
 // ============== SVG ICONS ==============
 
