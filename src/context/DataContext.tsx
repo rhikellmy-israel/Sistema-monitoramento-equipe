@@ -313,10 +313,23 @@ export function DataProvider({ children }: { children: ReactNode }) {
         setEntradasSetorData(sanitizedEntradas);
         initialValuesRef.current["db_entradasSetor"] = JSON.stringify(sanitizedEntradas);
 
+        const hasSaidasImport = loadedImportHistory.some((h: any) => h.module === 'saidas_setor');
         const saidasRes = await loadSafe("db_saidasSetor", [] as SaidaSetorRecord[]);
         const loadedSaidas = Array.isArray(saidasRes.data) ? saidasRes.data : [];
-        setSaidasSetorData(loadedSaidas);
-        initialValuesRef.current["db_saidasSetor"] = JSON.stringify(loadedSaidas);
+        let sanitizedSaidas: SaidaSetorRecord[] = [];
+        if (!historyRes.fromCloud) {
+            sanitizedSaidas = loadedSaidas;
+        } else if (hasSaidasImport) {
+            sanitizedSaidas = loadedSaidas.filter((r: any) => r.import_id && validHistoryIds.has(r.import_id));
+            if (saidasRes.fromCloud && sanitizedSaidas.length !== loadedSaidas.length) {
+                await saveToCloud("db_saidasSetor", sanitizedSaidas);
+            }
+        } else if (saidasRes.fromCloud && loadedSaidas.length > 0) {
+            await saveToCloud("db_saidasSetor", []);
+        }
+
+        setSaidasSetorData(sanitizedSaidas);
+        initialValuesRef.current["db_saidasSetor"] = JSON.stringify(sanitizedSaidas);
 
         const announcementsRes = await loadSafe("db_announcements", [] as Announcement[]);
         const loadedAnnouncements = Array.isArray(announcementsRes.data) ? announcementsRes.data : [];
@@ -543,6 +556,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
           if (!clearRes.ok) return { ok: false, error: clearRes.error || "Falha ao limpar Entradas no Setor." };
           initialValuesRef.current["db_entradasSetor"] = "[]";
           setEntradasSetorData([]);
+      }
+      if (!nextHistory.some((h) => h.module === "saidas_setor")) {
+          const clearRes = await saveToCloud("db_saidasSetor", []);
+          if (!clearRes.ok) return { ok: false, error: clearRes.error || "Falha ao limpar Saídas do Setor." };
+          initialValuesRef.current["db_saidasSetor"] = "[]";
+          setSaidasSetorData([]);
       }
 
       const historyRes = await saveToCloud("db_importHistory", nextHistory);

@@ -87,7 +87,16 @@ const SAIDAS_SETOR_COLUMNS = [
 ];
 
 const GLOBAL_HEADER_ALIASES: Record<string, string[]> = {
-  "DATA DA CRIAÇÃO": ["DATA DA CRIAÇÃO", "DATA DA CRIACAO", "DATA CRIAÇÃO", "DATA CRIACAO", "DATA DE CRIAÇÃO", "DATA DE CRIACAO", "DATA_CRIACAO", "DATA", "DATA/HORA", "DATA HORA", "DADOS/HORA", "DATA MOVIMENTAÇÃO", "DATA MOVIMENTACAO", "DATA CONFIRMAÇÃO", "DATA CONFIRMACAO"],
+  "DATA DA CRIAÇÃO": [
+    "DATA DA CRIAÇÃO", "DATA DA CRIACAO", "DATA DA CRIAÇÃOO", "DATA DA CRIAÇAOO", "DATA CRIAÇÃO", "DATA CRIACAO", "DATA CRIAÇÃOO", "DATA CRIAÇAOO",
+    "DATA DE CRIAÇÃO", "DATA DE CRIACAO", "DATA DE CRIAÇÃOO", "DATA DE CRIAÇAOO", "DATA_CRIACAO",
+    "DT CRIAÇÃO", "DT CRIACAO", "DT. CRIAÇÃO", "DT. CRIACAO", "DT DA CRIAÇÃO", "DT DE CRIAÇÃO",
+    "DATA DE CONFIRMAÇÃO", "DATA DE CONFIRMACAO", "DATA DA CONFIRMAÇÃO", "DATA DA CONFIRMACAO", "DATA CONFIRMAÇÃO", "DATA CONFIRMACAO", "DT CONFIRMAÇÃO", "DT. CONFIRMAÇÃO",
+    "DATA DE SAÍDA", "DATA DE SAIDA", "DATA DA SAÍDA", "DATA DA SAIDA", "DATA SAÍDA", "DATA SAIDA", "DATA_SAIDA", "DT SAÍDA", "DT SAIDA", "DT. SAÍDA",
+    "DATA DA MOVIMENTAÇÃO", "DATA DA MOVIMENTACAO", "DATA DE MOVIMENTAÇÃO", "DATA DE MOVIMENTACAO", "DATA MOVIMENTAÇÃO", "DATA MOVIMENTACAO", "DATA_MOVIMENTACAO", "DATA MOV", "DATA MOV.",
+    "DATA DO REGISTRO", "DATA REGISTRO", "DATA_REGISTRO", "DATA LANÇAMENTO", "DATA LANCAMENTO", "CRIADO EM", "CONFIRMADO EM",
+    "DATA", "DATA/HORA", "DATA HORA", "DADOS/HORA", "DATA/HORA CRIAÇÃO", "DATA HORA CRIAÇÃO", "DATA/HORA CRIACAO", "DATA HORA CRIACAO"
+  ],
   "PRODUTO": ["PRODUTO", "PROD", "ID PRODUTO", "CODIGO", "CÓDIGO", "EQUIPAMENTO", "COD. PRODUTO"],
   "DESCRIÇÃO PRODUTO": ["DESCRIÇÃO PRODUTO", "DESCRICAO PRODUTO", "DESCRIÇÃO DO PRODUTO", "DESCRICAO DO PRODUTO", "DESC. PRODUTO", "DESC PRODUTO", "DESCRIÇÃO", "DESCRICAO", "MODELO", "EQUIPAMENTO", "PRODUTO", "NOME PRODUTO", "NOME DO PRODUTO", "ITEM", "DISPOSITIVO"],
   "DESCRIÇÃO": ["DESCRIÇÃO", "DESCRICAO", "DESCRIÇÃO PRODUTO", "DESCRICAO PRODUTO", "PRODUTO", "MODELO", "EQUIPAMENTO", "DESC. PRODUTO"],
@@ -145,6 +154,7 @@ export default function ImportPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [fileName, setFileName] = useState("");
   const [tempParsedData, setTempParsedData] = useState<any[]>([]);
+  const [detectedDateHeader, setDetectedDateHeader] = useState<string | null>(null);
   const [showStructure, setShowStructure] = useState(false);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -156,6 +166,7 @@ export default function ImportPage() {
     setErrorDetails([]);
     setSaveError("");
     setSaveProgress(null);
+    setDetectedDateHeader(null);
     setShowStructure(false);
 
     const reader = new FileReader();
@@ -184,6 +195,7 @@ export default function ImportPage() {
               .toUpperCase()
               .normalize("NFD")
               .replace(/[\u0300-\u036f]/g, "") // remove accents
+              .replace(/[\u00A0\s]+/g, " ")
               .trim()
               .replace("DADOS/HORA", "DATA/HORA"); // Map user's spreadsheet typo "DADOS" safely to internal "DATA" expectation
           };
@@ -256,6 +268,21 @@ export default function ImportPage() {
                  }
               });
 
+              // Fallback inteligente para coluna de data caso o nome venha diferente na planilha
+              if (expectedColumns.includes("DATA DA CRIAÇÃO") && !aliasColumnMap.has("DATA DA CRIAÇÃO")) {
+                 const dateHeaderCandidate = rawHeaders.find(h => {
+                    const nh = normalizeStr(String(h || ""));
+                    if (!nh || nh.includes("ID")) return false;
+                    if (!(nh.includes("DATA") || nh.startsWith("DT ") || nh.startsWith("DT.") || nh.startsWith("DT/"))) return false;
+                    return dataObjects.slice(0, 20).some((r: any) => normalizeDateToISO(r?.[h]) !== null);
+                 });
+                 if (dateHeaderCandidate) {
+                    aliasColumnMap.set("DATA DA CRIAÇÃO", dateHeaderCandidate);
+                 }
+              }
+
+              setDetectedDateHeader(aliasColumnMap.get("DATA DA CRIAÇÃO") || null);
+
               // Mapeia objetos: converte chaves do Excel para nomes padrão do sistema
               const mappedObjects = dataObjects.map((row: any) => {
                  const newRow: any = {};
@@ -307,10 +334,10 @@ export default function ImportPage() {
         return row[alias];
       }
     }
-    const normTarget = stdColumn.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    const normTarget = stdColumn.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u00A0\s]+/g, " ").trim();
     for (const key of Object.keys(row)) {
-      const normKey = key.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
-      if (normKey === normTarget || aliases.some(a => a.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim() === normKey)) {
+      const normKey = key.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u00A0\s]+/g, " ").trim();
+      if (normKey === normTarget || aliases.some(a => a.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u00A0\s]+/g, " ").trim() === normKey)) {
         if (row[key] !== undefined && row[key] !== null && row[key] !== "") {
           return row[key];
         }
@@ -787,9 +814,18 @@ export default function ImportPage() {
                     Estrutura Validada com Sucesso!
                   </h3>
                   <p className="text-sm font-medium opacity-80 mb-6">
-                    A planilha "{fileName}" atende a todos os requisitos de
+                    A planilha "{fileName}" ({tempParsedData.length.toLocaleString("pt-BR")} linhas) atende aos requisitos de
                     colunas para o módulo selecionado.
                   </p>
+
+                  {importType === "saidas_setor" && !detectedDateHeader && (
+                    <div className="mb-5 w-full max-w-lg text-left bg-amber-50 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-200 rounded-xl p-3.5 text-xs font-semibold flex items-start gap-2.5">
+                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                      <span>
+                        Nenhuma coluna de data foi detectada nesta planilha (ex: <strong>DATA DA CRIAÇÃO</strong> ou <strong>DATA</strong>). Sem datas nos registros, o gráfico temporal exibirá todo o volume agrupado na data de hoje.
+                      </span>
+                    </div>
+                  )}
 
                   <div className="bg-white dark:bg-[#0f1b38] p-4 rounded-lg shadow-sm border border-slate-200/80 dark:border-[#1e3264] w-full max-w-lg text-left">
                     <p className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400 mb-3 border-b border-slate-100 dark:border-[#1c2e5e] pb-2">

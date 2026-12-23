@@ -234,10 +234,12 @@ export default function FechamentoPage() {
      const dataMap = new Map<string, { dataStr: string, sucata: number, conserto: number, rma: number }>();
 
      filteredSaidasSetor.forEach(s => {
+        const tipo = classifyAlmoxDestino(s.almoxarifado_destino);
+        if (tipo === "OUTROS") return;
+
         const isoDate = normalizeDateToISO(s.data_criacao);
         if (!isoDate) return;
         const displayDate = formatToBR(isoDate);
-        const tipo = classifyAlmoxDestino(s.almoxarifado_destino);
         const qty = Number(s.quantidade) > 0 ? Number(s.quantidade) : 1;
 
         const current = dataMap.get(isoDate) || { dataStr: displayDate, sucata: 0, conserto: 0, rma: 0 };
